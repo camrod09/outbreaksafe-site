@@ -37,6 +37,7 @@ function toPublicUrl(url) {
 
   const [, pathname, suffix = ""] = match;
   if (PAGE_URLS[pathname]) return `${PAGE_URLS[pathname]}${suffix}`;
+  if (pathname === "hero.html") return "/hero.html?rev=cinematic-bloom-20261129";
   if (STATIC_FILES.has(pathname)) return `/${pathname}${suffix}`;
   return url;
 }
@@ -66,7 +67,15 @@ export async function getServerSideProps({ params, res }) {
   );
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.end(adaptLegacyMarkup(source));
+  // Preserve legibility while letting the cinematic hero's lighting remain visible.
+  const adapted = adaptLegacyMarkup(source);
+  const withHeroLighting = pageFile === "index.html"
+    ? adapted.replace(
+        "</head>",
+        '<style id="cinematic-hero-integration">.hero-image-overlay{background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(0,0,0,.035) 68%),linear-gradient(0deg,rgba(0,0,0,.24),transparent 44%)!important;pointer-events:none!important}</style></head>',
+      )
+    : adapted;
+  res.end(withHeroLighting);
   return { props: {} };
 }
 
