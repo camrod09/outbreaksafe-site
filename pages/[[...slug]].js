@@ -72,7 +72,7 @@ export async function getServerSideProps({ params, res }) {
   const withHeroLighting = pageFile === "index.html"
     ? adapted.replace(
         "</head>",
-        '<style id="cinematic-hero-integration">.hero-image-wrap{background:#070B0F!important}.hero-image-overlay{background:linear-gradient(90deg,rgba(7,11,15,.38),rgba(7,11,15,.13) 56%,rgba(7,11,15,.025) 84%),linear-gradient(0deg,rgba(7,11,15,.20),transparent 48%)!important;pointer-events:none!important}.hero-headline-text h1{color:#F2F7F5!important;text-shadow:0 3px 30px rgba(7,11,15,.5)}</style></head>',
+        '<link rel="stylesheet" href="/mission-brand.css?rev=20261129-v1"><style id="cinematic-hero-integration">.hero-image-wrap{background:#070B0F!important}.hero-image-overlay{background:linear-gradient(90deg,rgba(7,11,15,.38),rgba(7,11,15,.13) 56%,rgba(7,11,15,.025) 84%),linear-gradient(0deg,rgba(7,11,15,.20),transparent 48%)!important;pointer-events:none!important}.hero-headline-text h1{color:#F2F7F5!important;text-shadow:0 3px 30px rgba(7,11,15,.5)}</style></head>',
       )
     : adapted;
   res.end(withHeroLighting);
