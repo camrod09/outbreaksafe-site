@@ -18,6 +18,7 @@
 (() => {
   'use strict';
   const host=document.querySelector('.os-cinematic-hero'),canvas=document.getElementById('os-cinema');
+  const particlesOnly=new URLSearchParams(location.search).get('mode')==='particles';
   if(!host||!canvas)return;
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
   const turn={yaw:.24,target:.24,scrollYaw:0,scrollTarget:0,velocity:0,drag:false,id:null,x:0};
@@ -64,7 +65,7 @@
       const mobile=w<700,S=mobile?.78:1,C=mobile?0:1.05;
       let light=g.createRadialGradient(w*.72,h*.90,2,w*.72,h*.90,h*.64);light.addColorStop(0,'rgba(34,163,116,.30)');light.addColorStop(.35,'rgba(14,127,138,.21)');light.addColorStop(1,'rgba(14,56,111,0)');g.fillStyle=light;g.fillRect(0,0,w,h);
       g.globalCompositeOperation='screen';
-      for(let id=0;id<2;id++){
+      for(let id=0;id<(particlesOnly?0:2);id++){
         const path=new Path2D();for(let j=0;j<260;j++){
           let a=j/259,x,y,z;
           const a0=-1.12+id*.22,r0=.48,joint=[r0*Math.cos(a0),-.03+r0*.75*Math.sin(a0),.22+r0*.27*Math.cos(a0*.85+id*.8)];
@@ -351,7 +352,8 @@
     gl.uniform1f(loc(programs.dust,'uPixelRatio'),Math.min(dpr,1.6));gl.uniform1f(loc(programs.dust,'uMobile'),mobile?1:0);
     gl.uniform2f(loc(programs.dust,'uPointer'),pointer.x,pointer.y);
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.bindVertexArray(vao);
-    gl.drawArrays(gl.POINTS,0,mobile?8500:particleCount);gl.bindVertexArray(empty);
+    gl.drawArrays(gl.POINTS,0,particlesOnly?(mobile?4000:6500):(mobile?8500:particleCount));gl.bindVertexArray(empty);
+    if(!particlesOnly){
     gl.useProgram(programs.ribbon);
     gl.uniform1f(loc(programs.ribbon,'uTime'),t);gl.uniform1f(loc(programs.ribbon,'uYaw'),turn.yaw);gl.uniform1f(loc(programs.ribbon,'uAspect'),W/H);
     gl.uniform2f(loc(programs.ribbon,'uPointer'),pointer.x,pointer.y);gl.uniform1f(loc(programs.ribbon,'uSteps'),mobile?192:240);
@@ -361,6 +363,7 @@
     gl.uniform1f(loc(programs.ribbon,'uMode'),0);gl.drawArraysInstanced(gl.TRIANGLES,0,vertices,2);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
     gl.uniform1f(loc(programs.ribbon,'uMode'),2);gl.drawArraysInstanced(gl.TRIANGLES,0,vertices,2);
+    }
     gl.disable(gl.BLEND);
   }
   function postDraw(t){
