@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body>
-<section class="os-aurora-hero" aria-label="Immersive spiralling light and particle animation">
+<section class="os-aurora-hero" tabindex="0" aria-label="Interactive iridescent spiral. Drag sideways to rotate its reflective strands and floating particles">
   <canvas id="os-aurora-canvas" aria-hidden="true"></canvas>
   <div class="os-hero-shade" aria-hidden="true"></div>
 </section>
@@ -10,6 +10,7 @@
   html,body{margin:0;padding:0;width:100%;min-height:100%;background:#020609;overflow-x:hidden}
   .os-aurora-hero{
     position:relative;isolation:isolate;overflow:hidden;width:100%;height:100vh;min-height:560px;
+    touch-action:pan-y; cursor:grab; user-select:none; -webkit-user-select:none;
     background:
       radial-gradient(ellipse 42% 65% at 85% 34%,rgba(12,86,82,.33),transparent 78%),
       radial-gradient(ellipse 48% 52% at 76% 88%,rgba(46,30,96,.26),transparent 88%),
@@ -17,6 +18,8 @@
       radial-gradient(ellipse 50% 66% at 52% 48%,rgba(6,28,38,.16),transparent 84%),
       linear-gradient(122deg,#020609 0%,#040b10 56%,#040b11 100%);
   }
+  .os-aurora-hero.is-dragging{cursor:grabbing}
+  .os-aurora-hero:focus-visible{outline:1px solid rgba(165,255,240,.55);outline-offset:-3px}
   #os-aurora-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
   .os-hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(1,5,9,.23),transparent 48%),linear-gradient(0deg,rgba(1,4,8,.28),transparent 25%,transparent 84%,rgba(1,4,8,.18))}
   @media(max-width:700px){.os-aurora-hero{height:100svh;min-height:470px}.os-hero-shade{background:linear-gradient(0deg,rgba(1,5,10,.22),transparent 28%,transparent 85%,rgba(1,4,8,.18))}}
@@ -29,6 +32,43 @@
   const canvas=document.getElementById('os-aurora-canvas');
   if(!hero||!canvas)return;
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+  // A true Y-axis orbit, with touch drag, momentum and a quiet idle rotation.
+  // Horizontal swipes rotate the object; vertical gestures can scroll the page.
+  const spin={yaw:.22,target:.22,velocity:0,dragging:false,pointerId:null,lastX:0};
+  function advanceSpin(){
+    if(!spin.dragging && !reduce.matches){
+      spin.target+=.0031+spin.velocity;
+      spin.velocity*=.935;
+      if(Math.abs(spin.velocity)<.00002)spin.velocity=0;
+    }
+    spin.yaw+=(spin.target-spin.yaw)*.14;
+  }
+  hero.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse' && e.button!==0)return;
+    spin.dragging=true;spin.pointerId=e.pointerId;spin.lastX=e.clientX;
+    spin.velocity=0;hero.classList.add('is-dragging');
+    try{hero.setPointerCapture(e.pointerId)}catch(_){/* some embedded browsers disallow capture */}
+  });
+  hero.addEventListener('pointermove',e=>{
+    if(!spin.dragging||e.pointerId!==spin.pointerId)return;
+    const dx=e.clientX-spin.lastX;spin.lastX=e.clientX;
+    const delta=Math.max(-.38,Math.min(.38,dx/Math.max(280,hero.clientWidth)*5.2));
+    spin.target+=delta;
+    spin.velocity=spin.velocity*.5+delta*.5;
+    if(reduce.matches){advanceSpin();}
+  },{passive:true});
+  const release=e=>{
+    if(!spin.dragging||e.pointerId!==spin.pointerId)return;
+    spin.dragging=false;spin.pointerId=null;hero.classList.remove('is-dragging');
+    try{if(hero.hasPointerCapture(e.pointerId))hero.releasePointerCapture(e.pointerId)}catch(_){}
+  };
+  hero.addEventListener('pointerup',release);
+  hero.addEventListener('pointercancel',release);
+  hero.addEventListener('lostpointercapture',()=>{spin.dragging=false;spin.pointerId=null;hero.classList.remove('is-dragging')});
+  hero.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+    e.preventDefault();spin.target+=(e.key==='ArrowRight'?.38:-.38);
+  });
   const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:true,depth:true,stencil:false,powerPreference:'high-performance'});
   if(!gl) {
     // Animated Canvas2D fallback for devices with disabled/unavailable WebGL2.
@@ -39,7 +79,7 @@
     const stars=Array.from({length:3400},()=>({
       s:Math.random(),t:Math.random(),r:Math.random(),q:Math.random()
     }));
-    const colors=['#86f5e4','#e2ffff','#c6a0fa','#a9dbf6','#f1a9bb','#6aefd5','#d7f5ff','#9277d1','#9df2dc','#e49add','#b6ecf8'];
+    const colors=['#86f5e4','#e2ffff','#c6a0fa','#a9dbf6','#f1a9bb','#6aefd5','#d7f5ff','#9277d1'];
     function measureFallback(){
       const r=hero.getBoundingClientRect();
       W=Math.round(r.width);H=Math.round(r.height);ratio=W/H;mobile=W<700;
@@ -60,30 +100,25 @@
       if(id<6){
         // A bundled pair of luminous ribbons winding around a common flow axis.
         const ph=arm*Math.PI+layer*.07;
-        const a=t*Math.PI*3.25-time*.47+ph + .1*Math.sin(t*9+time*.26);
+        const a=t*Math.PI*2.28-time*.31+ph + .13*Math.sin(t*5.7+time*.22);
         const r=(.14+.89*env)*(1+.022*layer);
-        x=r*Math.cos(a)*.92+.085*Math.sin(t*5.4-time*.28);
+        x=r*Math.cos(a)*.92+.13*Math.sin(t*4.3-time*.26);
         y=(t-.5)*4.35+.11*Math.sin(t*6+time*.25+arm*1.2);
         z=r*Math.sin(a)*.93;
-      } else if(id<9) {
+      } else {
         const ph=id*1.36,a=t*Math.PI*3.75-time*.32+ph;
         const r=.21+.99*env;
         x=r*Math.cos(a)*1.07;
         y=(t-.5)*4.6+.09*Math.sin(t*8+ph);
         z=r*Math.sin(a)*.93;
-      } else {
-        const ph=id*1.83,a=t*Math.PI*(2.5+.16*(id%3))-time*(.28+.017*id)+ph;
-        const r=(.25+1.3*Math.pow(env,.55))*(1+.11*Math.sin(t*13+ph+time*.23));
-        x=r*Math.cos(a)*1.08+.24*Math.sin(t*Math.PI*4+ph+time*.25);
-        y=(t-.5)*4.9+.24*Math.sin(t*7.5+ph+time*.32);
-        z=r*Math.sin(a)*.95+.22*Math.cos(t*9-ph+time*.18);
       }
-      return [x*sc+centre(),y*sc-.025,z*sc];
+      const cy=Math.cos(spin.yaw),sy=Math.sin(spin.yaw);
+      return [(x*cy+z*sy)*sc+centre(),y*sc-.025,(-x*sy+z*cy)*sc];
     }
     function drawFallback(time){
       ctx.clearRect(0,0,W,H);
       // Each strand follows a coherent moving three-dimensional helix.
-      for(let id=0;id<(mobile?11:13);id++){
+      for(let id=0;id<2;id++){
         const path=new Path2D();
         for(let step=0;step<=224;step++){
           const p=project(curve(step/224,id,time));
@@ -105,6 +140,10 @@
         const r=Math.pow(s.r,.69)*(1.25+.15*Math.sin(height*2+time*.4));
         let p=[(Math.cos(a)*r+.07*Math.sin(time*.38+s.q*20))*scale()+centre(),height*scale(),Math.sin(a)*r*.82*scale()];
         if(s.q<.2)p=[(s.s-.5)*7.4*scale()+centre(),(s.t-.5)*5.7*scale(),-1.4-s.r];
+        if(s.q>=.2){
+          const x=p[0]-centre(),z=p[2],cy=Math.cos(spin.yaw),sy=Math.sin(spin.yaw);
+          p[0]=centre()+x*cy+z*sy;p[2]=-x*sy+z*cy;
+        }
         const xy=project(p);
         if(xy[0]<-3||xy[0]>W+3||xy[1]<-3||xy[1]>H+3)continue;
         const size=.65+3.1*Math.pow((s.s*31+s.r*12.6)%1,4);
@@ -116,9 +155,10 @@
     }
     function fallbackFrame(ms){
       requestAnimationFrame(fallbackFrame);
-      if(document.hidden||reduce.matches||ms-lastFallback<(mobile?33:22))return;
+      if(document.hidden||ms-lastFallback<(mobile?33:22))return;
       lastFallback=ms;
-      drawFallback(ms*.001);
+      advanceSpin();
+      drawFallback(reduce.matches?3:ms*.001);
     }
     if('ResizeObserver'in window)new ResizeObserver(measureFallback).observe(hero);
     else window.addEventListener('resize',measureFallback,{passive:true});
@@ -131,6 +171,7 @@
   const tubeVS=`#version 300 es
     precision highp float;
     uniform float uTime;
+    uniform float uYaw;
     uniform float uAspect;
     uniform vec2 uPointer;
     uniform float uMobile;
@@ -154,28 +195,20 @@
       vec3 p;
       if(id<6.0){
         float ph=arm*PI+layer*.07;
-        float a=t*PI*3.25-w*.47+ph+.17*sin(t*9.0+w*.26+layer*.63) + .07*sin(t*19.0-w*.18+id);
-        float r=(.14+.89*envelope)*(1.0+.022*layer)*(1.0+.083*sin(t*8.8-w*.34+arm*.82));
-        p=vec3(r*cos(a)*.92+.085*sin(t*5.4-w*.28),
-               (t-.5)*4.35+.14*sin(t*6.0+w*.25+arm*1.2)+.068*sin(t*15.0-w*.21+layer),
-               r*sin(a)*.93+.08*sin(t*11.0+w*.32+arm)*envelope);
-      }else if(id<9.0){
+        float a=t*PI*2.28-w*.31+ph+.13*sin(t*5.7+w*.22);
+        float r=(.14+.89*envelope)*(1.0+.022*layer);
+        p=vec3(r*cos(a)*.92+.13*sin(t*4.3-w*.26),
+               (t-.5)*4.35+.11*sin(t*6.0+w*.25+arm*1.2),
+               r*sin(a)*.93);
+      }else{
         float ph=id*1.36;
         float a=t*PI*3.75-w*.32+ph;
         float r=.21+.99*envelope;
         p=vec3(r*cos(a)*1.07,(t-.5)*4.6+.09*sin(t*8.0+ph),r*sin(a)*.93);
-      }else{
-        // Wide, loosely orbiting filaments: break the diagrammatic symmetry.
-        float ph=id*1.83;
-        float a=t*PI*(2.5+.16*mod(id,3.0))-w*(.28+.017*id)+ph;
-        float r=(.25+1.30*pow(max(sin(t*PI),0.0),.55))
-                *(1.0+.11*sin(t*13.0+ph+w*.23));
-        p=vec3(r*cos(a)*1.08+.24*sin(t*PI*4.0+ph+w*.25),
-               (t-.5)*4.9+.24*sin(t*7.5+ph+w*.32),
-               r*sin(a)*.95+.22*cos(t*9.0-ph+w*.18));
       }
       p.xy=rot(.035*sin(w*.16)+uPointer.x*.055)*p.xy;
       p.xz=rot(.05*sin(w*.19+id*.09)-uPointer.y*.075)*p.xz;
+      p.xz=rot(uYaw)*p.xz;
       return p*sc()+vec3(cx(),-.025,0.0);
     }
     void main(){
@@ -195,11 +228,11 @@
       vec3 binormal=normalize(cross(tang,side));
       vec3 radial=cos(angle)*side+sin(angle)*binormal;
       float taper=pow(max(sin(t*PI),0.0001),.72);
-      float radius=(id<2.0?.0080:(id<6.0?.0048:(id<9.0?.0021:.00175)))*taper;
+      float radius=.0138*taper;
       float irregular=.83+.17*sin(t*51.0+id*3.1-uTime*.5);
       radius*=irregular;
-      if(uGlow>1.5)radius=.0026*taper;
-      else if(uGlow>0.5)radius*=7.0;
+      if(uGlow>1.5)radius=.0029*taper;
+      else if(uGlow>0.5)radius*=8.0;
       vec3 pos=c+radial*radius;
       float depth=5.2-pos.z;
       vec2 xy=pos.xy*4.2/depth;
@@ -209,24 +242,19 @@
       vEye=normalize(vec3(0.,0.,5.2)-pos);
       vEdge=taper;
       float hv=fract(id*.237+t*.29+.025*sin(uTime*.23));
-      vec3 cyan=vec3(.20,.94,.88), ice=vec3(.87,.96,1.0), purple=vec3(.65,.39,.98);
-      vec3 rose=vec3(1.0,.42,.56), silver=vec3(.70,.85,.95);
-      vColour=mix(cyan,ice,.25+.15*sin(t*8.0+id));
-      if(mod(id,2.0)>0.5)vColour=mix(purple,rose,.33+.18*sin(t*6.0+id));
+      vec3 cyan=vec3(.20,.85,.79), ice=vec3(.81,.95,1.0), purple=vec3(.63,.35,.89);
+      vec3 rose=vec3(.99,.55,.47), silver=vec3(.70,.85,.95);
+      vColour=mix(cyan,ice,.30+.24*sin(t*7.3-uTime*.43+id));
+      if(mod(id,2.0)>0.5)vColour=mix(purple,rose,.32+.30*sin(t*5.2+id+uTime*.28));
       if(id>=6.)vColour=mix(vColour,ice,.26);
-      if(id>=6.0)vColour=mix(vColour,silver,.35);
-      if(id>=9.0){
-        vColour=mix(vec3(.32,.92,.76),vec3(.88,.37,.86),.5+.5*sin(id*1.89));
-        vColour=mix(vColour,ice,.28);
-      }
+      if(id>=6.)vColour=mix(vColour,silver,.45);
       float trace=pow(max(0.0,1.0-abs(fract(t*1.65-uTime*.28+id*.091)-.50)*2.0),9.0);
-      float flicker=pow(max(0.0,sin(t*57.0-uTime*2.8+id*2.3)),20.0);
-      float spark=pow(max(0.0,sin(t*21.0-uTime*1.5+id*1.7)),34.0);
-      vIntensity=(mod(id,2.0)<.5?1.40:1.22)*(1.0+.94*trace+.53*flicker+1.0*spark);
+      vIntensity=(mod(id,2.0)<.5?1.43:1.22)*(1.0+1.22*trace);
     }
   `;
   const tubeFS=`#version 300 es
     precision highp float;
+    uniform float uTime;
     uniform float uGlow;
     in vec3 vNormal;
     in vec3 vEye;
@@ -239,23 +267,26 @@
       float fr=pow(1.0-max(dot(n,v),0.0),2.2);
       if(uGlow>1.5){
         float shiny=pow(max(dot(n,normalize(vec3(-.5,.8,1.))),0.),11.0);
-        fragColor=vec4((vColour*1.44+vec3(.40,.70,.82)*.23+shiny*.47)*vIntensity,
-                       .43*vEdge);
+        fragColor=vec4((vColour*1.17+vec3(.89,.99,1.)*.59+shiny*.7)*vIntensity,
+                       .68*vEdge);
         return;
       }
       if(uGlow>0.5){
-        float light=.23 + fr*.38;
-        fragColor=vec4(vColour*light*vIntensity,vEdge*.095);
+        float light=.27 + fr*.57;
+        fragColor=vec4(vColour*light*vIntensity,vEdge*.073);
         return;
       }
-      vec3 key=normalize(vec3(-.54,.78,1.0));
-      vec3 fill=normalize(vec3(.78,-.22,.5));
+      vec3 key=normalize(vec3(-.48+.25*sin(uTime*.37),.78,1.0));
+      vec3 fill=normalize(vec3(.85,-.22+.24*cos(uTime*.27),.5));
+      vec3 tealLight=normalize(vec3(-.2,-.7,1.));
       float diffuse=max(dot(n,key),0.0)*.38+max(dot(n,fill),0.0)*.14;
       float spec=pow(max(dot(reflect(-key,n),v),0.0),39.0);
       float specThin=pow(max(dot(reflect(-fill,n),v),0.0),125.0);
       float rim=pow(1.0-max(dot(n,v),0.),3.0);
-      vec3 colour=vColour*(.40+diffuse+1.05*fr)+vec3(.9,.98,1.)*spec*1.85
-                +vec3(.68,.88,1.)*specThin*1.05+vColour*rim*.78;
+      float tealSpec=pow(max(dot(reflect(-tealLight,n),v),0.),63.);
+      vec3 colour=vColour*(.31+diffuse+1.0*fr)+vec3(.96,.99,1.)*spec*4.2
+                +vec3(.79,.73,1.)*specThin*1.9+vec3(.13,.99,.79)*tealSpec*1.9
+                +vColour*rim*.76;
       colour=1.-exp(-colour*1.1);
       fragColor=vec4(colour*vIntensity,clamp(.85+fr*.13,0.,1.)*vEdge);
     }
@@ -264,6 +295,7 @@
     precision highp float;
     layout(location=0) in vec4 aSeed;
     uniform float uTime;
+    uniform float uYaw;
     uniform float uAspect;
     uniform vec2 uPointer;
     uniform float uMobile;
@@ -285,14 +317,12 @@
       if(q<.20){
         p=vec3((s-.5)*7.4*sc()+cx(),(t-.5)*5.7*sc(),-1.4-r*1.0);
         p.xy+=vec2(.016*sin(time*.21+s*18.),.04*cos(time*.18+t*19.));
-      }else if(q>.80){
-        // A distinct fast particle stream spirals near the light fibres.
-        float flowY=mod(t+time*(.028+.034*r),1.0)-.5;
-        float phase=s*PI*2.0+flowY*12.1-time*(.66+.20*r);
-        float ring=.48+.66*r +.08*sin(phase*3.0+time*.41);
-        p=vec3(cx()+cos(phase)*ring*sc(),
-              (flowY*5.0+.10*sin(phase*2.0))*sc(),
-              sin(phase)*ring*.88*sc());
+      }
+      if(q>=.20){
+        float co=cos(uYaw),si=sin(uYaw);
+        float x=p.x-cx(),z=p.z;
+        p.x=cx()+x*co+z*si;
+        p.z=-x*si+z*co;
       }
       p.x+=uPointer.x*.045*p.z;
       p.y+=uPointer.y*.055*p.z;
@@ -300,15 +330,14 @@
       vec2 xy=p.xy*4.2/depth;
       xy.x/=uAspect;
       gl_Position=vec4(xy,clamp((5.2-depth)/8.,-.99,.99),1.);
-      float brightness=.32+.68*pow(fract(s*97.+q*43.),1.3);
-      float size=(2.0+9.4*pow(fract(s*31.+r*12.6),4.0))*(5.1/depth);
-      gl_PointSize=clamp(size*uPixelRatio*(uMobile>.5?.82:1.)*(q>.80?1.20:1.0),1.5,11.0);
+      float brightness=.28+.72*pow(fract(s*97.+q*43.),1.3);
+      float size=(2.2+10.4*pow(fract(s*31.+r*12.6),4.4))*(5.1/depth);
+      gl_PointSize=clamp(size*uPixelRatio*(uMobile>.5?.82:1.),1.5,10.5);
       float palette=fract(q*.99+s*.36);
-      vec3 cyan=vec3(.19,.98,.87), violet=vec3(.69,.36,.99), gold=vec3(1.,.73,.35);
+      vec3 cyan=vec3(.31,.91,.84), violet=vec3(.69,.44,.92), gold=vec3(1.,.69,.38);
       vColour=mix(cyan,violet,smoothstep(.19,.67,palette));
       vColour=mix(vColour,gold,smoothstep(.79,.94,palette)*.82);
-      vAlpha=brightness*(q<.20?.32:(q>.80?.94:.78))
-             *(.65+.35*sin(t*PI))*(.84+.16*sin(uTime*1.8+s*38.0));
+      vAlpha=brightness*(q<.20?.43:1.0)*(sin(t*PI)*.60+.40);
     }
   `;
   const pointFS=`#version 300 es
@@ -320,9 +349,9 @@
       vec2 p=gl_PointCoord*2.-1.;
       float r=length(p);
       if(r>1.)discard;
-      float glow=exp(-r*r*5.0);
+      float glow=exp(-r*r*4.1);
       float star=pow(max(0.,1.-r),8.);
-      fragColor=vec4(vColour*(.65*glow+1.7*star),vAlpha*(glow*.75+star*.8));
+      fragColor=vec4(vColour*(.78*glow+1.85*star),vAlpha*(glow*.84+star*.78));
     }
   `;
   const backgroundVS=`#version 300 es
@@ -342,15 +371,8 @@
       float cyan=exp(-dot((u-vec2(.81,.63))*vec2(2.1,1.7),(u-vec2(.81,.63))*vec2(2.1,1.7))*4.3);
       float blue=exp(-dot((u-vec2(.85,.12))*vec2(2.6,2.3),(u-vec2(.85,.12))*vec2(2.6,2.3))*4.8);
       float violet=exp(-dot((u-vec2(.25,.17))*vec2(2.5,2.6),(u-vec2(.25,.17))*vec2(2.5,2.6))*3.0);
-      float amber=exp(-dot((u-vec2(.61,.67))*vec2(3.0,3.5),
-              (u-vec2(.61,.67))*vec2(3.0,3.5))*5.8);
-      float mist=exp(-dot((u-vec2(.80,.49))*vec2(2.5,4.3),
-              (u-vec2(.80,.49))*vec2(2.5,4.3))*2.4);
-      float veil=exp(-pow((u.y-(.48+.13*sin(u.x*7.0+uTime*.08)))*11.0,2.0));
-      vec3 col=vec3(.004,.012,.019)+vec3(.016,.087,.081)*cyan*pulse
-         +vec3(.023,.016,.083)*blue +vec3(.035,.014,.077)*violet
-         +vec3(.026,.014,.015)*amber +vec3(.010,.035,.047)*mist
-         +vec3(.003,.017,.020)*veil;
+      vec3 col=vec3(.004,.012,.019)+vec3(.012,.073,.072)*cyan*pulse
+         +vec3(.019,.018,.08)*blue +vec3(.028,.012,.064)*violet;
       float vignette=smoothstep(1.22,.18,length((u-.5)*vec2(uAspect*.7,1.)));
       col*=.35+.65*vignette;
       fragColor=vec4(col,1.);
@@ -386,17 +408,17 @@
     in vec3 vColour;
     in float vAlpha;
     out vec4 fragColor;
-    void main(){fragColor=vec4(vColour*.66,vAlpha*.24);}
+    void main(){fragColor=vec4(vColour*.66,vAlpha*.16);}
   `;
   const trails=program(trailVS,trailFS);
   if(!bg||!tubes||!dust||!trails){canvas.style.display='none';return;}
   const uniforms=(p,names)=>Object.fromEntries(names.map(n=>[n,gl.getUniformLocation(p,'u'+n)]));
   const bgU=uniforms(bg,['Time','Aspect']);
-  const tubeU=uniforms(tubes,['Time','Aspect','Pointer','Mobile','Glow','Steps']);
-  const dustU=uniforms(dust,['Time','Aspect','Pointer','Mobile','PixelRatio']);
-  const trailU=uniforms(trails,['Time','Aspect','Pointer','Mobile','PixelRatio']);
+  const tubeU=uniforms(tubes,['Time','Yaw','Aspect','Pointer','Mobile','Glow','Steps']);
+  const dustU=uniforms(dust,['Time','Yaw','Aspect','Pointer','Mobile','PixelRatio']);
+  const trailU=uniforms(trails,['Time','Yaw','Aspect','Pointer','Mobile','PixelRatio']);
   const buffer=gl.createBuffer();
-  const COUNT=7600;
+  const COUNT=6500;
   const seeds=new Float32Array(COUNT*4);
   for(let i=0;i<COUNT;i++){
     seeds[i*4]=Math.random();seeds[i*4+1]=Math.random();seeds[i*4+2]=Math.random();seeds[i*4+3]=Math.random();
@@ -405,7 +427,7 @@
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
   gl.bindVertexArray(null);
-  const trailCount=1550;
+  const trailCount=760;
   const trailSeeds=new Float32Array(trailCount*8);
   for(let i=0;i<trailCount;i++){
     trailSeeds.set(seeds.subarray(i*4,i*4+4),i*8);
@@ -441,39 +463,39 @@
 
     // Backlit pearl-glass ribbons, with wide soft halo behind the crisp core.
     gl.useProgram(tubes);
-    gl.uniform1f(tubeU.Time,t);gl.uniform1f(tubeU.Aspect,aspect);
+    gl.uniform1f(tubeU.Time,t);gl.uniform1f(tubeU.Yaw,spin.yaw);gl.uniform1f(tubeU.Aspect,aspect);
     gl.uniform2f(tubeU.Pointer,pointer.x,pointer.y);
     gl.uniform1f(tubeU.Mobile,mobile?1:0);
     gl.uniform1f(tubeU.Steps,mobile?144:224);
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
     gl.uniform1f(tubeU.Glow,1);
-    gl.drawArraysInstanced(gl.TRIANGLES,0,(mobile?144:224)*8*6,mobile?10:12);
+    gl.drawArraysInstanced(gl.TRIANGLES,0,(mobile?144:224)*8*6,2);
 
     gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform1f(tubeU.Glow,0);
-    gl.drawArraysInstanced(gl.TRIANGLES,0,(mobile?144:224)*8*6,mobile?10:12);
+    gl.drawArraysInstanced(gl.TRIANGLES,0,(mobile?144:224)*8*6,2);
 
     gl.depthMask(false);gl.disable(gl.DEPTH_TEST);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
     // A hairline white-hot reflection gives each glass strand a polished edge.
     gl.useProgram(tubes);
     gl.uniform1f(tubeU.Glow,2);
-    gl.drawArraysInstanced(gl.TRIANGLES,0,(mobile?144:224)*8*6,mobile?10:12);
-    gl.useProgram(dust);gl.uniform1f(dustU.Time,t);gl.uniform1f(dustU.Aspect,aspect);
+    gl.drawArraysInstanced(gl.TRIANGLES,0,(mobile?144:224)*8*6,2);
+    gl.useProgram(dust);gl.uniform1f(dustU.Time,t);gl.uniform1f(dustU.Yaw,spin.yaw);gl.uniform1f(dustU.Aspect,aspect);
     gl.uniform2f(dustU.Pointer,pointer.x,pointer.y);
     gl.uniform1f(dustU.Mobile,mobile?1:0);
     gl.uniform1f(dustU.PixelRatio,Math.min(dpr,1.5));
     gl.useProgram(trails);
-    gl.uniform1f(trailU.Time,t);gl.uniform1f(trailU.Aspect,aspect);
+    gl.uniform1f(trailU.Time,t);gl.uniform1f(trailU.Yaw,spin.yaw);gl.uniform1f(trailU.Aspect,aspect);
     gl.uniform2f(trailU.Pointer,pointer.x,pointer.y);
     gl.uniform1f(trailU.Mobile,mobile?1:0);
     gl.uniform1f(trailU.PixelRatio,Math.min(dpr,1.5));
     gl.bindVertexArray(trailVao);
-    gl.drawArrays(gl.LINES,0,mobile?1450:trailCount*2);
+    gl.drawArrays(gl.LINES,0,mobile?600:trailCount*2);
     gl.useProgram(dust);
     gl.bindVertexArray(vao);
-    gl.drawArrays(gl.POINTS,0,mobile?4500:COUNT);
+    gl.drawArrays(gl.POINTS,0,mobile?3900:COUNT);
     gl.bindVertexArray(null);
     gl.disable(gl.BLEND);
   }
@@ -484,6 +506,7 @@
     last=ms;
     pointer.x+=(pointer.tx-pointer.x)*.055;
     pointer.y+=(pointer.ty-pointer.y)*.055;
+    advanceSpin();
     render(ms*.001);
   }
   hero.addEventListener('pointermove',e=>{
