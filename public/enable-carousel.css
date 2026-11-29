@@ -1,5 +1,5 @@
 /* Keep the original Webflow section, font and neutral background. */
-.os-enable{width:100%;color:inherit;margin-top:clamp(22px,4vw,52px)}
+.os-enable{grid-column:1/-1;width:100%;min-width:0;color:inherit;margin-top:clamp(22px,4vw,52px)}
 .os-enable *{box-sizing:border-box}
 .os-enable__stage{position:relative;height:clamp(325px,36vw,410px);background:rgba(255,255,255,.34);border:1px solid rgba(14,127,138,.17);border-radius:14px;overflow:hidden}
 .os-enable__slide{position:absolute;inset:0;display:grid;grid-template-columns:minmax(170px,39%) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,72px);padding:clamp(22px,4vw,48px);opacity:0;visibility:hidden;pointer-events:none;transform:translateX(15px);transition:opacity .4s ease,transform .4s ease,visibility .4s}
