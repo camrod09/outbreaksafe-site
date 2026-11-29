@@ -37,7 +37,7 @@ function toPublicUrl(url) {
 
   const [, pathname, suffix = ""] = match;
   if (PAGE_URLS[pathname]) return `${PAGE_URLS[pathname]}${suffix}`;
-  if (pathname === "hero.html") return "/hero.html?rev=cinematic-bloom-20261129";
+  if (pathname === "hero.html") return "/hero.html?rev=cinematic-flow-150-20261129";
   if (STATIC_FILES.has(pathname)) return `/${pathname}${suffix}`;
   return url;
 }
