@@ -163,11 +163,11 @@
     gl_Position=vec4(xy,clamp((5.15-depth)/8.,-.99,.99),1.);
     vNormal=normal;vEye=normalize(vec3(0.,0.,5.15)-pos);vTaper=taper;vId=id;
     vec3 teal=vec3(.34,.95,.87),lav=vec3(.70,.53,1.),pink=vec3(1.,.65,.71),gold=vec3(1.,.80,.55),ice=vec3(.86,.99,1.);
-    float ribbonHue=.5+.5*sin(t*6.+id*2.8-w*.11);
+    float ribbonHue=.5+.5*sin(t*6.+id*2.8-uTime*.165);
     vTint=id<.5?mix(teal,lav,ribbonHue*.55):mix(lav,pink,ribbonHue*.52);
-    vTint=mix(vTint,gold,.12+.14*sin(t*3.9+w*.13+id));
+    vTint=mix(vTint,gold,.12+.14*sin(t*3.9+uTime*.195+id));
     vTint=mix(vTint,ice,.16);
-    vGlint=pow(max(0.,1.-abs(fract(t*1.9-w*.16+id*.33)-.5)*2.),13.);
+    vGlint=pow(max(0.,1.-abs(fract(t*1.9-uTime*.24+id*.33)-.5)*2.),13.);
   }`;
   const ribbonFS=`#version 300 es
   precision highp float;
