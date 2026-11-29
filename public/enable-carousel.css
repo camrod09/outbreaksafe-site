@@ -1,4 +1,6 @@
 /* Preserve the original light section, typography, padding and spacing. */
+.section:has(.os-enable) .os-enable__scope{font-family:var(--primary);font-size:clamp(15px,1.5vw,18px);font-weight:400;line-height:1.5;max-width:55ch;margin:clamp(16px,2vw,24px) 0 0;color:inherit;opacity:.7}
+
 .section:has(.os-enable) ._12-column-grid{display:flex;flex-direction:column;align-items:stretch;gap:0}
 .section:has(.os-enable) ._12-column-grid>.divider.light{width:100%;flex:none;margin-bottom:30px}
 .section:has(.os-enable) ._12-column-grid>.label-wrap{order:1;width:100%;margin-bottom:16px}
