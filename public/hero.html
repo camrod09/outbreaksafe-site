@@ -98,10 +98,10 @@
     vec3 ink=vec3(.0038,.0082,.011); // Obsidian #070B0F
     // Sapphire, teal, emerald: colour from the OutbreakSafe mood board.
     vec3 col=ink+vec3(.010,.057,.072)*teal+vec3(.012,.029,.083)*sapphire;
-    col+=vec3(.058,.20,.17)*bloomC*bottom*(.35+.65*mist);
-    col+=vec3(.14,.27,.22)*lamp*(.78+.22*mist);
+    col+=vec3(.072,.245,.174)*bloomC*bottom*(.35+.65*mist);
+    col+=vec3(.145,.303,.224)*lamp*(.78+.22*mist);
     col+=vec3(.015,.065,.056)*bottom*(.15+.25*mist);
-    col+=vec3(.085,.25,.22)*shaft*.77+vec3(.024,.12,.19)*shaft2*.63;
+    col+=vec3(.102,.294,.225)*shaft*.81+vec3(.026,.13,.18)*shaft2*.63;
     col+=vec3(.015,.049,.047)*mist*bottom;
     float vignette=1.-.36*smoothstep(.28,.78,length(p*vec2(uAspect*.67,1.)));
     outColour=vec4(col*vignette,1.);
@@ -166,7 +166,7 @@
     vec3 teal=vec3(.055,.498,.541),emerald=vec3(.133,.639,.455),sapphire=vec3(.055,.22,.435);
     vec3 mist=vec3(.78,.902,.859),ice=vec3(.949,.969,.961);
     float ribbonHue=.5+.5*sin(t*6.+id*2.8-uTime*.165);
-    vTint=id<.5?mix(teal,mist,.31+.20*ribbonHue):mix(sapphire,emerald,.48+.28*ribbonHue);
+    vTint=id<.5?mix(mix(teal,emerald,.28),mist,.29+.21*ribbonHue):mix(sapphire,emerald,.58+.27*ribbonHue);
     vTint=mix(vTint,ice,.07+.10*sin(t*3.9+uTime*.195+id));
     vGlint=pow(max(0.,1.-abs(fract(t*1.9-uTime*.24+id*.33)-.5)*2.),13.);
   }`;
@@ -182,7 +182,7 @@
     float fres=pow(1.-max(dot(n,viewDir),0.),3.2);
     float spec=pow(max(dot(reflect(-key,n),viewDir),0.),95.);
     float kick=pow(max(dot(reflect(-kicker,n),viewDir),0.),155.);
-    vec3 col=vTint*(.14+.32*fres)+vec3(.949,.969,.961)*spec*3.2+vec3(.133,.84,.57)*kick*2.45;
+    vec3 col=vTint*(.14+.32*fres)+vec3(.949,.969,.961)*spec*3.2+vec3(.18,.92,.61)*kick*2.65;
     col+=vTint*(.52*fres+.7*vGlint);
     if(uMode>.5&&uMode<1.5){outColour=vec4(vTint*(.25+fres*.48),vTaper*.075);return;}
     if(uMode>1.5){outColour=vec4(vTint*.84+vec3(.78,.902,.859)*(.58*spec+.51*vGlint),vTaper*.45);return;}
@@ -224,8 +224,8 @@
     vec3 mist=vec3(.78,.902,.859),ice=vec3(.949,.969,.961);
     vWarm=clamp(.64-y*.13,0.,1.);
     vTint=mix(sapphire,teal,smoothstep(.10,.60,hue));
-    vTint=mix(vTint,emerald,smoothstep(.34,.79,hue)*.86);
-    vTint=mix(vTint,mist,smoothstep(.78,.985,hue)*.66);
+    vTint=mix(vTint,emerald,smoothstep(.25,.77,hue)*.94);
+    vTint=mix(vTint,mist,smoothstep(.81,.985,hue)*.55);
     vTint=mix(vTint,ice,smoothstep(.58,.96,vWarm)*.15);
     vFocus=focus;vSpec=fract(r*65.+s*111.+t*22.);
     vAlpha=(.36+.76*pow(fract(r*51.2+s*21.1),.75))*(depthClass<0.?.35:1.);
@@ -248,7 +248,7 @@
     float core=pow(max(0.,1.-r),4.5);
     float blur=exp(-pow(max(r-.64,0.)/.21,2.));
     vec3 pearl=vTint*(.25+normal.z*.36+.31*rim)+vec3(.949,.969,.961)*spec*2.55+vec3(.78,.902,.859)*fill*1.65;
-    pearl+=vec3(.133,.639,.455)*vWarm*core*.35;
+    pearl+=vec3(.133,.639,.455)*vWarm*core*.62;
     vec3 col=mix(pearl,vTint*(.42+.8*blur),vFocus*.76);
     float alpha=mix((.42*soft+.65*core),(.32*blur+.12*soft),vFocus);
     alpha*=1.-smoothstep(.92,1.0,r);
@@ -285,7 +285,7 @@
     vec3 scene=texture(uScene,vUv).rgb;
     vec3 bloom=texture(uBloom,vUv).rgb;
     // Soft-focus optical diffusion with broad, non-neon bloom.
-    vec3 col=scene+bloom*.62;
+    vec3 col=scene+bloom*vec3(.64,.72,.64);
     col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);
     col=pow(clamp(col,0.,1.),vec3(.93));
     float grain=(hash(vUv*uResolution+uTime*11.)-.5)*.013;
