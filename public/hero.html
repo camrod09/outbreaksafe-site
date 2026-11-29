@@ -43,6 +43,7 @@
     function resize2(){const b=host.getBoundingClientRect();w=Math.max(1,b.width);h=Math.max(1,b.height);scale=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);context.setTransform(scale,0,0,scale,0,0);paint(3);}
     function project(x,y,z){const f=h*2.15/(5.3-z);return [w*.5+x*f,h*.5-y*f];}
     function paint(t){
+      const flowT=t*1.5; // Keep the Canvas2D airflow moving at the WebGL strand speed.
       const g=context;g.fillStyle='#03090b';g.fillRect(0,0,w,h);
       const mobile=w<700,S=mobile?.78:1,C=mobile?0:1.05;
       let light=g.createRadialGradient(w*.72,h*.90,2,w*.72,h*.90,h*.64);light.addColorStop(0,'rgba(252,215,194,.26)');light.addColorStop(.35,'rgba(162,117,195,.14)');light.addColorStop(1,'rgba(5,24,28,0)');g.fillStyle=light;g.fillRect(0,0,w,h);
@@ -56,10 +57,10 @@
             const bezier=i=>inv*inv*inv*start[i]+3*inv*inv*v*control1[i]+3*inv*v*v*control2[i]+v*v*v*joint[i];
             x=bezier(0);y=bezier(1);z=bezier(2);
           } else {
-            const v=(a-.43)/.57,angle=a0+v*(2.78+id*.09)*Math.PI+t*.09*v,rad=.445*Math.pow(1-v,.81)+.035;
+            const v=(a-.43)/.57,angle=a0+v*(2.78+id*.09)*Math.PI+flowT*.09*v,rad=.445*Math.pow(1-v,.81)+.035;
             x=rad*Math.cos(angle);y=-.03+rad*.75*Math.sin(angle);z=.22+rad*.27*Math.cos(angle*.85+id*.8);
           }
-          x+=.016*Math.sin(a*10+t*.23+id)*Math.sin(a*Math.PI*2);y+=.012*Math.sin(a*18-t*.30+id)*Math.sin(a*Math.PI*2);
+          x+=.016*Math.sin(a*10+flowT*.23+id)*Math.sin(a*Math.PI*2);y+=.012*Math.sin(a*18-flowT*.30+id)*Math.sin(a*Math.PI*2);
           const cy=Math.cos(turn.yaw),sy=Math.sin(turn.yaw);const p=project(C+(x*cy+z*sy)*S,y*S,(z*cy-x*sy)*S);if(j===0)path.moveTo(...p);else path.lineTo(...p);
         }
         const col=id?'#c79aff':'#a9edec';g.strokeStyle=col;g.lineWidth=8;g.shadowBlur=24;g.shadowColor=col;g.globalAlpha=.08;g.stroke(path);g.shadowBlur=0;g.lineWidth=1.65;g.globalAlpha=.67;g.stroke(path);g.strokeStyle='#f8edf8';g.lineWidth=.45;g.globalAlpha=.65;g.stroke(path);
@@ -116,7 +117,7 @@
   float sc(){return mix(.72,1.02,smoothstep(.72,1.5,uAspect));}
   float cx(){return mix(0.,1.06,smoothstep(.8,1.55,uAspect));}
   vec3 curve(float t,float id){
-    float w=uTime;
+    float w=uTime*1.5;
     float side=id*2.-1.;
     vec3 p;
     // One continuous path: tapered tails feed into an inward, off-axis curl.
@@ -162,11 +163,11 @@
     gl_Position=vec4(xy,clamp((5.15-depth)/8.,-.99,.99),1.);
     vNormal=normal;vEye=normalize(vec3(0.,0.,5.15)-pos);vTaper=taper;vId=id;
     vec3 teal=vec3(.34,.95,.87),lav=vec3(.70,.53,1.),pink=vec3(1.,.65,.71),gold=vec3(1.,.80,.55),ice=vec3(.86,.99,1.);
-    float ribbonHue=.5+.5*sin(t*6.+id*2.8-uTime*.11);
+    float ribbonHue=.5+.5*sin(t*6.+id*2.8-w*.11);
     vTint=id<.5?mix(teal,lav,ribbonHue*.55):mix(lav,pink,ribbonHue*.52);
-    vTint=mix(vTint,gold,.12+.14*sin(t*3.9+uTime*.13+id));
+    vTint=mix(vTint,gold,.12+.14*sin(t*3.9+w*.13+id));
     vTint=mix(vTint,ice,.16);
-    vGlint=pow(max(0.,1.-abs(fract(t*1.9-uTime*.16+id*.33)-.5)*2.),13.);
+    vGlint=pow(max(0.,1.-abs(fract(t*1.9-w*.16+id*.33)-.5)*2.),13.);
   }`;
   const ribbonFS=`#version 300 es
   precision highp float;
