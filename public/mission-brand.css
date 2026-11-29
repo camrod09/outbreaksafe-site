@@ -1,32 +1,15 @@
-/* OutbreakSafe homepage mission background — brand palette only. */
+/* Mission background: image-only artwork; real HTML text stays editable. */
 .section.relative:has([data-cms-id="index-173"]){isolation:isolate;background:#070B0F;color:#F2F7F5}
 .section.relative:has([data-cms-id="index-173"]) .background-image-wrap{
- background:
- radial-gradient(ellipse 78% 70% at 14% 80%,rgba(14,127,138,.39),transparent 76%),
- radial-gradient(ellipse 72% 88% at 87% 76%,rgba(34,163,116,.33),transparent 74%),
- radial-gradient(ellipse 72% 75% at 67% 18%,rgba(14,56,111,.44),transparent 76%),
- radial-gradient(ellipse 60% 56% at 38% 48%,rgba(14,127,138,.15),transparent 72%),
- linear-gradient(118deg,#070B0F 1%,#071923 49%,#070B0F 100%)!important
+  background:#070B0F url("/mission-aurora.svg") center center/cover no-repeat!important
 }
-.section.relative:has([data-cms-id="index-173"]) .background-image-wrap>img{
- opacity:.17!important;filter:grayscale(1) brightness(.55) contrast(.85) blur(4px)!important;mix-blend-mode:luminosity
-}
-.section.relative:has([data-cms-id="index-173"]) .background-image-wrap::after{
- content:"";position:absolute;inset:-8%;pointer-events:none;
- background:
- radial-gradient(ellipse 51% 56% at 16% 78%,rgba(14,127,138,.18),transparent 80%),
- radial-gradient(ellipse 54% 70% at 88% 79%,rgba(34,163,116,.22),transparent 80%),
- radial-gradient(ellipse 65% 55% at 73% 10%,rgba(14,56,111,.19),transparent 82%);
- filter:blur(34px)
-}
+.section.relative:has([data-cms-id="index-173"]) .background-image-wrap>img{display:none!important}
+.section.relative:has([data-cms-id="index-173"]) .background-image-wrap::after{content:none!important}
 .section.relative:has([data-cms-id="index-173"]) .content-wrap{color:#F2F7F5}
 .section.relative:has([data-cms-id="index-173"]) .mono-text{color:#C7E6DB}
+/* The generated mock-up's green rule is intentionally omitted. */
+.section.relative:has([data-cms-id="index-173"]) .heading-wrap::after,
+.section.relative:has([data-cms-id="index-173"]) .text-wrap::after{content:none!important}
 @media(max-width:700px){
-.section.relative:has([data-cms-id="index-173"]) .background-image-wrap{
-background:
-radial-gradient(ellipse 92% 56% at 15% 85%,rgba(14,127,138,.42),transparent 78%),
-radial-gradient(ellipse 88% 73% at 89% 78%,rgba(34,163,116,.34),transparent 79%),
-radial-gradient(ellipse 94% 72% at 72% 11%,rgba(14,56,111,.40),transparent 80%),
-linear-gradient(125deg,#070B0F 0%,#071A22 53%,#070B0F 100%)!important
-}
+.section.relative:has([data-cms-id="index-173"]) .background-image-wrap{background-position:55% center!important}
 }
