@@ -1,4 +1,4 @@
-<section class="premium-hero" aria-label="Interactive airborne droplet field">
+<section class="premium-hero" aria-label="Interactive liquid-glass sculpture with flowing particles">
   <div class="atmosphere atmosphere-cyan"></div>
   <div class="atmosphere atmosphere-blue"></div>
   <div class="atmosphere atmosphere-violet"></div>
@@ -10,6 +10,8 @@
   <div class="cursor-light"></div>
   <div class="grain"></div>
 
+  <!-- GPU-rendered reflective glass; original 2D particles stay intact. -->
+  <canvas id="liquidGlass" aria-hidden="true"></canvas>
   <canvas id="premiumDroplets"></canvas>
 </section>
 
@@ -299,6 +301,20 @@
     filter: blur(48px);
     background: linear-gradient(150deg, transparent 25%, rgba(104,142,112,.48) 43%, rgba(28,122,109,.36) 56%, transparent 77%);
   }
+
+  /* Liquid-glass WebGL overlay sits behind the original fine particle trails. */
+  #liquidGlass {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0.97;
+    background: transparent;
+  }
+  #liquidGlass[hidden] { display: none; }
 </style>
 
 <script>
@@ -1969,6 +1985,5 @@
 })();
 </script>
 
-
-
-
+<!-- Loaded from the same origin. Fails safely to the original particle field. -->
+<script src="/hero-glass.js" defer></script>
