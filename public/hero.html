@@ -39,7 +39,7 @@
     const stars=Array.from({length:3400},()=>({
       s:Math.random(),t:Math.random(),r:Math.random(),q:Math.random()
     }));
-    const colors=['#86f5e4','#e2ffff','#c6a0fa','#a9dbf6','#f1a9bb','#6aefd5','#d7f5ff','#9277d1'];
+    const colors=['#86f5e4','#e2ffff','#c6a0fa','#a9dbf6','#f1a9bb','#6aefd5','#d7f5ff','#9277d1','#9df2dc','#e49add','#b6ecf8'];
     function measureFallback(){
       const r=hero.getBoundingClientRect();
       W=Math.round(r.width);H=Math.round(r.height);ratio=W/H;mobile=W<700;
@@ -65,19 +65,25 @@
         x=r*Math.cos(a)*.92+.085*Math.sin(t*5.4-time*.28);
         y=(t-.5)*4.35+.11*Math.sin(t*6+time*.25+arm*1.2);
         z=r*Math.sin(a)*.93;
-      } else {
+      } else if(id<9) {
         const ph=id*1.36,a=t*Math.PI*3.75-time*.32+ph;
         const r=.21+.99*env;
         x=r*Math.cos(a)*1.07;
         y=(t-.5)*4.6+.09*Math.sin(t*8+ph);
         z=r*Math.sin(a)*.93;
+      } else {
+        const ph=id*1.83,a=t*Math.PI*(2.5+.16*(id%3))-time*(.28+.017*id)+ph;
+        const r=(.25+1.3*Math.pow(env,.55))*(1+.11*Math.sin(t*13+ph+time*.23));
+        x=r*Math.cos(a)*1.08+.24*Math.sin(t*Math.PI*4+ph+time*.25);
+        y=(t-.5)*4.9+.24*Math.sin(t*7.5+ph+time*.32);
+        z=r*Math.sin(a)*.95+.22*Math.cos(t*9-ph+time*.18);
       }
       return [x*sc+centre(),y*sc-.025,z*sc];
     }
     function drawFallback(time){
       ctx.clearRect(0,0,W,H);
       // Each strand follows a coherent moving three-dimensional helix.
-      for(let id=0;id<(mobile?8:9);id++){
+      for(let id=0;id<(mobile?11:13);id++){
         const path=new Path2D();
         for(let step=0;step<=224;step++){
           const p=project(curve(step/224,id,time));
@@ -148,16 +154,25 @@
       vec3 p;
       if(id<6.0){
         float ph=arm*PI+layer*.07;
-        float a=t*PI*3.25-w*.47+ph+.1*sin(t*9.0+w*.26);
-        float r=(.14+.89*envelope)*(1.0+.022*layer);
+        float a=t*PI*3.25-w*.47+ph+.17*sin(t*9.0+w*.26+layer*.63) + .07*sin(t*19.0-w*.18+id);
+        float r=(.14+.89*envelope)*(1.0+.022*layer)*(1.0+.083*sin(t*8.8-w*.34+arm*.82));
         p=vec3(r*cos(a)*.92+.085*sin(t*5.4-w*.28),
-               (t-.5)*4.35+.11*sin(t*6.0+w*.25+arm*1.2),
-               r*sin(a)*.93);
-      }else{
+               (t-.5)*4.35+.14*sin(t*6.0+w*.25+arm*1.2)+.068*sin(t*15.0-w*.21+layer),
+               r*sin(a)*.93+.08*sin(t*11.0+w*.32+arm)*envelope);
+      }else if(id<9.0){
         float ph=id*1.36;
         float a=t*PI*3.75-w*.32+ph;
         float r=.21+.99*envelope;
         p=vec3(r*cos(a)*1.07,(t-.5)*4.6+.09*sin(t*8.0+ph),r*sin(a)*.93);
+      }else{
+        // Wide, loosely orbiting filaments: break the diagrammatic symmetry.
+        float ph=id*1.83;
+        float a=t*PI*(2.5+.16*mod(id,3.0))-w*(.28+.017*id)+ph;
+        float r=(.25+1.30*pow(max(sin(t*PI),0.0),.55))
+                *(1.0+.11*sin(t*13.0+ph+w*.23));
+        p=vec3(r*cos(a)*1.08+.24*sin(t*PI*4.0+ph+w*.25),
+               (t-.5)*4.9+.24*sin(t*7.5+ph+w*.32),
+               r*sin(a)*.95+.22*cos(t*9.0-ph+w*.18));
       }
       p.xy=rot(.035*sin(w*.16)+uPointer.x*.055)*p.xy;
       p.xz=rot(.05*sin(w*.19+id*.09)-uPointer.y*.075)*p.xz;
@@ -180,7 +195,7 @@
       vec3 binormal=normalize(cross(tang,side));
       vec3 radial=cos(angle)*side+sin(angle)*binormal;
       float taper=pow(max(sin(t*PI),0.0001),.72);
-      float radius=(id<2.0?.0090:(id<6.0?.0055:.0021))*taper;
+      float radius=(id<2.0?.0080:(id<6.0?.0048:(id<9.0?.0021:.00175)))*taper;
       float irregular=.83+.17*sin(t*51.0+id*3.1-uTime*.5);
       radius*=irregular;
       if(uGlow>1.5)radius=.0026*taper;
@@ -199,9 +214,15 @@
       vColour=mix(cyan,ice,.25+.15*sin(t*8.0+id));
       if(mod(id,2.0)>0.5)vColour=mix(purple,rose,.33+.18*sin(t*6.0+id));
       if(id>=6.)vColour=mix(vColour,ice,.26);
-      if(id>=6.)vColour=mix(vColour,silver,.45);
+      if(id>=6.0)vColour=mix(vColour,silver,.35);
+      if(id>=9.0){
+        vColour=mix(vec3(.32,.92,.76),vec3(.88,.37,.86),.5+.5*sin(id*1.89));
+        vColour=mix(vColour,ice,.28);
+      }
       float trace=pow(max(0.0,1.0-abs(fract(t*1.65-uTime*.28+id*.091)-.50)*2.0),9.0);
-      vIntensity=(mod(id,2.0)<.5?1.43:1.22)*(1.0+1.22*trace);
+      float flicker=pow(max(0.0,sin(t*57.0-uTime*2.8+id*2.3)),20.0);
+      float spark=pow(max(0.0,sin(t*21.0-uTime*1.5+id*1.7)),34.0);
+      vIntensity=(mod(id,2.0)<.5?1.40:1.22)*(1.0+.94*trace+.53*flicker+1.0*spark);
     }
   `;
   const tubeFS=`#version 300 es
@@ -218,13 +239,13 @@
       float fr=pow(1.0-max(dot(n,v),0.0),2.2);
       if(uGlow>1.5){
         float shiny=pow(max(dot(n,normalize(vec3(-.5,.8,1.))),0.),11.0);
-        fragColor=vec4((vColour*1.25+vec3(.83,.98,1.)*.49+shiny*.62)*vIntensity,
-                       .62*vEdge);
+        fragColor=vec4((vColour*1.44+vec3(.40,.70,.82)*.23+shiny*.47)*vIntensity,
+                       .43*vEdge);
         return;
       }
       if(uGlow>0.5){
         float light=.23 + fr*.38;
-        fragColor=vec4(vColour*light*vIntensity,vEdge*.047);
+        fragColor=vec4(vColour*light*vIntensity,vEdge*.095);
         return;
       }
       vec3 key=normalize(vec3(-.54,.78,1.0));
@@ -233,8 +254,8 @@
       float spec=pow(max(dot(reflect(-key,n),v),0.0),39.0);
       float specThin=pow(max(dot(reflect(-fill,n),v),0.0),125.0);
       float rim=pow(1.0-max(dot(n,v),0.),3.0);
-      vec3 colour=vColour*(.28+diffuse+.85*fr)+vec3(.9,.98,1.)*spec*3.7
-                +vec3(.68,.88,1.)*specThin*1.5+vColour*rim*.67;
+      vec3 colour=vColour*(.40+diffuse+1.05*fr)+vec3(.9,.98,1.)*spec*1.85
+                +vec3(.68,.88,1.)*specThin*1.05+vColour*rim*.78;
       colour=1.-exp(-colour*1.1);
       fragColor=vec4(colour*vIntensity,clamp(.85+fr*.13,0.,1.)*vEdge);
     }
@@ -264,6 +285,14 @@
       if(q<.20){
         p=vec3((s-.5)*7.4*sc()+cx(),(t-.5)*5.7*sc(),-1.4-r*1.0);
         p.xy+=vec2(.016*sin(time*.21+s*18.),.04*cos(time*.18+t*19.));
+      }else if(q>.80){
+        // A distinct fast particle stream spirals near the light fibres.
+        float flowY=mod(t+time*(.028+.034*r),1.0)-.5;
+        float phase=s*PI*2.0+flowY*12.1-time*(.66+.20*r);
+        float ring=.48+.66*r +.08*sin(phase*3.0+time*.41);
+        p=vec3(cx()+cos(phase)*ring*sc(),
+              (flowY*5.0+.10*sin(phase*2.0))*sc(),
+              sin(phase)*ring*.88*sc());
       }
       p.x+=uPointer.x*.045*p.z;
       p.y+=uPointer.y*.055*p.z;
@@ -271,14 +300,15 @@
       vec2 xy=p.xy*4.2/depth;
       xy.x/=uAspect;
       gl_Position=vec4(xy,clamp((5.2-depth)/8.,-.99,.99),1.);
-      float brightness=.28+.72*pow(fract(s*97.+q*43.),1.3);
+      float brightness=.32+.68*pow(fract(s*97.+q*43.),1.3);
       float size=(2.0+9.4*pow(fract(s*31.+r*12.6),4.0))*(5.1/depth);
-      gl_PointSize=clamp(size*uPixelRatio*(uMobile>.5?.82:1.),1.5,10.5);
+      gl_PointSize=clamp(size*uPixelRatio*(uMobile>.5?.82:1.)*(q>.80?1.20:1.0),1.5,11.0);
       float palette=fract(q*.99+s*.36);
       vec3 cyan=vec3(.19,.98,.87), violet=vec3(.69,.36,.99), gold=vec3(1.,.73,.35);
       vColour=mix(cyan,violet,smoothstep(.19,.67,palette));
       vColour=mix(vColour,gold,smoothstep(.79,.94,palette)*.82);
-      vAlpha=brightness*(q<.20?.32:.9)*(sin(t*PI)*.6+.4);
+      vAlpha=brightness*(q<.20?.32:(q>.80?.94:.78))
+             *(.65+.35*sin(t*PI))*(.84+.16*sin(uTime*1.8+s*38.0));
     }
   `;
   const pointFS=`#version 300 es
@@ -312,8 +342,15 @@
       float cyan=exp(-dot((u-vec2(.81,.63))*vec2(2.1,1.7),(u-vec2(.81,.63))*vec2(2.1,1.7))*4.3);
       float blue=exp(-dot((u-vec2(.85,.12))*vec2(2.6,2.3),(u-vec2(.85,.12))*vec2(2.6,2.3))*4.8);
       float violet=exp(-dot((u-vec2(.25,.17))*vec2(2.5,2.6),(u-vec2(.25,.17))*vec2(2.5,2.6))*3.0);
-      vec3 col=vec3(.004,.012,.019)+vec3(.012,.073,.072)*cyan*pulse
-         +vec3(.019,.018,.08)*blue +vec3(.028,.012,.064)*violet;
+      float amber=exp(-dot((u-vec2(.61,.67))*vec2(3.0,3.5),
+              (u-vec2(.61,.67))*vec2(3.0,3.5))*5.8);
+      float mist=exp(-dot((u-vec2(.80,.49))*vec2(2.5,4.3),
+              (u-vec2(.80,.49))*vec2(2.5,4.3))*2.4);
+      float veil=exp(-pow((u.y-(.48+.13*sin(u.x*7.0+uTime*.08)))*11.0,2.0));
+      vec3 col=vec3(.004,.012,.019)+vec3(.016,.087,.081)*cyan*pulse
+         +vec3(.023,.016,.083)*blue +vec3(.035,.014,.077)*violet
+         +vec3(.026,.014,.015)*amber +vec3(.010,.035,.047)*mist
+         +vec3(.003,.017,.020)*veil;
       float vignette=smoothstep(1.22,.18,length((u-.5)*vec2(uAspect*.7,1.)));
       col*=.35+.65*vignette;
       fragColor=vec4(col,1.);
@@ -359,7 +396,7 @@
   const dustU=uniforms(dust,['Time','Aspect','Pointer','Mobile','PixelRatio']);
   const trailU=uniforms(trails,['Time','Aspect','Pointer','Mobile','PixelRatio']);
   const buffer=gl.createBuffer();
-  const COUNT=6500;
+  const COUNT=7600;
   const seeds=new Float32Array(COUNT*4);
   for(let i=0;i<COUNT;i++){
     seeds[i*4]=Math.random();seeds[i*4+1]=Math.random();seeds[i*4+2]=Math.random();seeds[i*4+3]=Math.random();
@@ -368,7 +405,7 @@
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
   gl.bindVertexArray(null);
-  const trailCount=1300;
+  const trailCount=1550;
   const trailSeeds=new Float32Array(trailCount*8);
   for(let i=0;i<trailCount;i++){
     trailSeeds.set(seeds.subarray(i*4,i*4+4),i*8);
@@ -410,19 +447,19 @@
     gl.uniform1f(tubeU.Steps,mobile?144:224);
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
     gl.uniform1f(tubeU.Glow,1);
-    gl.drawArraysInstanced(gl.TRIANGLES,0,(mobile?144:224)*8*6,mobile?8:9);
+    gl.drawArraysInstanced(gl.TRIANGLES,0,(mobile?144:224)*8*6,mobile?10:12);
 
     gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform1f(tubeU.Glow,0);
-    gl.drawArraysInstanced(gl.TRIANGLES,0,(mobile?144:224)*8*6,mobile?8:9);
+    gl.drawArraysInstanced(gl.TRIANGLES,0,(mobile?144:224)*8*6,mobile?10:12);
 
     gl.depthMask(false);gl.disable(gl.DEPTH_TEST);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
     // A hairline white-hot reflection gives each glass strand a polished edge.
     gl.useProgram(tubes);
     gl.uniform1f(tubeU.Glow,2);
-    gl.drawArraysInstanced(gl.TRIANGLES,0,(mobile?144:224)*8*6,mobile?8:9);
+    gl.drawArraysInstanced(gl.TRIANGLES,0,(mobile?144:224)*8*6,mobile?10:12);
     gl.useProgram(dust);gl.uniform1f(dustU.Time,t);gl.uniform1f(dustU.Aspect,aspect);
     gl.uniform2f(dustU.Pointer,pointer.x,pointer.y);
     gl.uniform1f(dustU.Mobile,mobile?1:0);
@@ -433,10 +470,10 @@
     gl.uniform1f(trailU.Mobile,mobile?1:0);
     gl.uniform1f(trailU.PixelRatio,Math.min(dpr,1.5));
     gl.bindVertexArray(trailVao);
-    gl.drawArrays(gl.LINES,0,mobile?1200:trailCount*2);
+    gl.drawArrays(gl.LINES,0,mobile?1450:trailCount*2);
     gl.useProgram(dust);
     gl.bindVertexArray(vao);
-    gl.drawArrays(gl.POINTS,0,mobile?3900:COUNT);
+    gl.drawArrays(gl.POINTS,0,mobile?4500:COUNT);
     gl.bindVertexArray(null);
     gl.disable(gl.BLEND);
   }
