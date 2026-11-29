@@ -20,10 +20,26 @@
   const host=document.querySelector('.os-cinematic-hero'),canvas=document.getElementById('os-cinema');
   if(!host||!canvas)return;
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const turn={yaw:.24,target:.24,velocity:0,drag:false,id:null,x:0};
+  const turn={yaw:.24,target:.24,scrollYaw:0,scrollTarget:0,velocity:0,drag:false,id:null,x:0};
+  // The hero lives inside an iframe; the parent page owns the scroll position.
+  // Turn almost half a revolution across one hero-height of scrolling.
+  function syncPageScroll(){
+    let page=window;
+    try{if(window.parent!==window&&window.parent.document)page=window.parent}catch(_){}
+    const y=Math.max(0,page.scrollY||page.pageYOffset||0);
+    const height=Math.max(1,page.innerHeight||host.clientHeight);
+    turn.scrollTarget=Math.min(y/height,1.5)*Math.PI*1.15;
+  }
+  try{
+    const page=window.parent!==window&&window.parent.document?window.parent:window;
+    page.addEventListener('scroll',syncPageScroll,{passive:true});
+    page.addEventListener('resize',syncPageScroll,{passive:true});
+    syncPageScroll();
+  }catch(_){window.addEventListener('scroll',syncPageScroll,{passive:true});syncPageScroll();}
   function advance(){
     if(!turn.drag&&!reduce.matches){turn.target+=.0018+turn.velocity;turn.velocity*=.94;if(Math.abs(turn.velocity)<.000015)turn.velocity=0;}
-    turn.yaw+=(turn.target-turn.yaw)*.17;
+    turn.scrollYaw+=(turn.scrollTarget-turn.scrollYaw)*.13;
+    turn.yaw+=(turn.target+turn.scrollYaw-turn.yaw)*.17;
   }
   host.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;turn.drag=true;turn.id=e.pointerId;turn.x=e.clientX;turn.velocity=0;host.classList.add('dragging');try{host.setPointerCapture(e.pointerId)}catch(_){}});
   host.addEventListener('pointermove',e=>{if(!turn.drag||turn.id!==e.pointerId)return;const dx=e.clientX-turn.x;turn.x=e.clientX;const delta=Math.max(-.32,Math.min(.32,dx/Math.max(host.clientWidth,260)*4.8));turn.target+=delta;turn.velocity=turn.velocity*.5+delta*.35;},{passive:true});
