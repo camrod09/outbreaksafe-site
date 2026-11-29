@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1312" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#000d16"/><stop offset=".48" stop-color="#001a24"/><stop offset="1" stop-color="#001821"/></linearGradient>
+<radialGradient id="navy"><stop stop-color="#0E386F" stop-opacity=".75"/><stop offset=".48" stop-color="#0E386F" stop-opacity=".32"/><stop offset="1" stop-color="#0E386F" stop-opacity="0"/></radialGradient>
+<radialGradient id="aqua"><stop stop-color="#0E7F8A" stop-opacity=".85"/><stop offset=".5" stop-color="#0E7F8A" stop-opacity=".26"/><stop offset="1" stop-color="#0E7F8A" stop-opacity="0"/></radialGradient>
+<radialGradient id="green"><stop stop-color="#03B784" stop-opacity=".85"/><stop offset=".5" stop-color="#22A374" stop-opacity=".40"/><stop offset="1" stop-color="#22A374" stop-opacity="0"/></radialGradient>
+<linearGradient id="ribbon" x1=".1" y1=".9" x2=".95" y2=".1"><stop stop-color="#0E386F" stop-opacity=".0"/><stop offset=".28" stop-color="#0E7F8A" stop-opacity=".55"/><stop offset=".77" stop-color="#22A374" stop-opacity=".6"/><stop offset="1" stop-color="#0E7F8A" stop-opacity="0"/></linearGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="86"/></filter>
+<filter id="silk"><feGaussianBlur stdDeviation="46"/></filter>
+</defs>
+<rect width="1200" height="1312" fill="url(#base)"/>
+<ellipse cx="195" cy="825" rx="540" ry="350" fill="url(#navy)" filter="url(#soft)"/>
+<ellipse cx="1040" cy="240" rx="370" ry="540" fill="url(#aqua)" filter="url(#soft)"/>
+<ellipse cx="1060" cy="900" rx="600" ry="490" fill="url(#green)" filter="url(#soft)"/>
+<ellipse cx="345" cy="1090" rx="470" ry="300" fill="url(#navy)" filter="url(#soft)"/>
+<path d="M-120 1120 C160 900 300 1190 570 1010 S960 790 1330 570" fill="none" stroke="url(#ribbon)" stroke-width="165" stroke-linecap="round" opacity=".46" filter="url(#silk)"/>
+<path d="M730 -120 C1000 80 1000 250 1210 340" fill="none" stroke="#0E7F8A" stroke-width="165" opacity=".33" filter="url(#soft)"/>
+<rect width="1200" height="1312" fill="#070B0F" opacity=".18"/>
+</svg>
