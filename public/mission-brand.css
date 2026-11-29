@@ -3,7 +3,7 @@
 .section.relative:has([data-cms-id="index-173"]) .background-image-wrap{
   background:#070B0F url("/mission-aurora.svg") center center/cover no-repeat!important
 }
-.section.relative:has([data-cms-id="index-173"]) .background-image-wrap>img{display:none!important}
+.section.relative:has([data-cms-id="index-173"]) .background-image-wrap>img{display:block!important;opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
 .section.relative:has([data-cms-id="index-173"]) .background-image-wrap::after{content:none!important}
 .section.relative:has([data-cms-id="index-173"]) .content-wrap{color:#F2F7F5}
 .section.relative:has([data-cms-id="index-173"]) .mono-text{color:#C7E6DB}
