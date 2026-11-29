@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#03080b"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#070B0F"></head>
 <body>
 <section class="os-cinematic-hero" tabindex="0" aria-label="Interactive luminous airflow sculpture. Drag horizontally to rotate the sculpture and its surrounding particles.">
   <canvas id="os-cinema" aria-hidden="true"></canvas>
   <div class="os-cinema-vignette" aria-hidden="true"></div>
 </section>
 <style>
-  html,body{margin:0;padding:0;width:100%;min-height:100%;background:#03070a;overflow-x:hidden}
-  .os-cinematic-hero{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:480px;width:100%;cursor:grab;touch-action:pan-y;background:radial-gradient(ellipse 70% 50% at 80% 84%,rgba(64,52,80,.3),transparent 80%),radial-gradient(ellipse 50% 55% at 50% 60%,rgba(3,39,40,.2),transparent 85%),#03070a}
+  html,body{margin:0;padding:0;width:100%;min-height:100%;background:#070B0F;overflow-x:hidden}
+  .os-cinematic-hero{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:480px;width:100%;cursor:grab;touch-action:pan-y;background:radial-gradient(ellipse 65% 50% at 84% 84%,rgba(14,127,138,.22),transparent 83%),radial-gradient(ellipse 58% 64% at 49% 60%,rgba(34,163,116,.13),transparent 86%),radial-gradient(ellipse 55% 55% at 8% 20%,rgba(14,56,111,.15),transparent 80%),#070B0F}
   .os-cinematic-hero.dragging{cursor:grabbing}
-  .os-cinematic-hero:focus-visible{outline:1px solid rgba(157,255,230,.6);outline-offset:-2px}
+  .os-cinematic-hero:focus-visible{outline:1px solid rgba(199,230,219,.65);outline-offset:-2px}
   #os-cinema{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-  .os-cinema-vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(1,4,7,.17),transparent 30%,transparent 70%,rgba(1,4,7,.08)),linear-gradient(90deg,rgba(0,3,5,.13),transparent 45%)}
+  .os-cinema-vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,11,15,.17),transparent 30%,transparent 70%,rgba(7,11,15,.09)),linear-gradient(90deg,rgba(7,11,15,.12),transparent 45%)}
 </style>
 <script>
 (() => {
@@ -44,9 +44,9 @@
     function project(x,y,z){const f=h*2.15/(5.3-z);return [w*.5+x*f,h*.5-y*f];}
     function paint(t){
       const flowT=t*1.5; // Keep the Canvas2D airflow moving at the WebGL strand speed.
-      const g=context;g.fillStyle='#03090b';g.fillRect(0,0,w,h);
+      const g=context;g.fillStyle='#070B0F';g.fillRect(0,0,w,h);
       const mobile=w<700,S=mobile?.78:1,C=mobile?0:1.05;
-      let light=g.createRadialGradient(w*.72,h*.90,2,w*.72,h*.90,h*.64);light.addColorStop(0,'rgba(252,215,194,.26)');light.addColorStop(.35,'rgba(162,117,195,.14)');light.addColorStop(1,'rgba(5,24,28,0)');g.fillStyle=light;g.fillRect(0,0,w,h);
+      let light=g.createRadialGradient(w*.72,h*.90,2,w*.72,h*.90,h*.64);light.addColorStop(0,'rgba(34,163,116,.30)');light.addColorStop(.35,'rgba(14,127,138,.21)');light.addColorStop(1,'rgba(14,56,111,0)');g.fillStyle=light;g.fillRect(0,0,w,h);
       g.globalCompositeOperation='screen';
       for(let id=0;id<2;id++){
         const path=new Path2D();for(let j=0;j<260;j++){
@@ -63,10 +63,10 @@
           x+=.016*Math.sin(a*10+flowT*.23+id)*Math.sin(a*Math.PI*2);y+=.012*Math.sin(a*18-flowT*.30+id)*Math.sin(a*Math.PI*2);
           const cy=Math.cos(turn.yaw),sy=Math.sin(turn.yaw);const p=project(C+(x*cy+z*sy)*S,y*S,(z*cy-x*sy)*S);if(j===0)path.moveTo(...p);else path.lineTo(...p);
         }
-        const col=id?'#c79aff':'#a9edec';g.strokeStyle=col;g.lineWidth=8;g.shadowBlur=24;g.shadowColor=col;g.globalAlpha=.08;g.stroke(path);g.shadowBlur=0;g.lineWidth=1.65;g.globalAlpha=.67;g.stroke(path);g.strokeStyle='#f8edf8';g.lineWidth=.45;g.globalAlpha=.65;g.stroke(path);
+        const col=id?'#22A374':'#C7E6DB';g.strokeStyle=col;g.lineWidth=8;g.shadowBlur=24;g.shadowColor=col;g.globalAlpha=.08;g.stroke(path);g.shadowBlur=0;g.lineWidth=1.65;g.globalAlpha=.67;g.stroke(path);g.strokeStyle='#F2F7F5';g.lineWidth=.45;g.globalAlpha=.65;g.stroke(path);
       }
       g.shadowBlur=0;
-      for(const dot of dots){const y=-2.71+3.34*Math.pow(dot.t,1.22);const ang=dot.s*Math.PI*2+y*1.6+t*(.17+.24*dot.r);const r=(.16+1.3*Math.pow(dot.r,.78))*(1+.10*Math.sin(y*2+t*.4));let x=Math.cos(ang)*r,z=Math.sin(ang)*r*.85+.4;const cy=Math.cos(turn.yaw),sy=Math.sin(turn.yaw);const p=project(C+(x*cy+z*sy)*S,y*S,(z*cy-x*sy)*S);if(p[0]<0||p[0]>w||p[1]<0||p[1]>h)continue;const size=dot.q>.92?3+dot.r*6.5:dot.q>.67?1.9:0.85;g.fillStyle=dot.s>.80?'#fedc9b':dot.s>.43?'#cda9fa':'#98f3d4';g.globalAlpha=(.20+.55*dot.q)*(1-.20*dot.t);g.beginPath();g.arc(p[0],p[1],size,0,Math.PI*2);g.fill();}
+      for(const dot of dots){const y=-2.71+3.34*Math.pow(dot.t,1.22);const ang=dot.s*Math.PI*2+y*1.6+t*(.17+.24*dot.r);const r=(.16+1.3*Math.pow(dot.r,.78))*(1+.10*Math.sin(y*2+t*.4));let x=Math.cos(ang)*r,z=Math.sin(ang)*r*.85+.4;const cy=Math.cos(turn.yaw),sy=Math.sin(turn.yaw);const p=project(C+(x*cy+z*sy)*S,y*S,(z*cy-x*sy)*S);if(p[0]<0||p[0]>w||p[1]<0||p[1]>h)continue;const size=dot.q>.92?3+dot.r*6.5:dot.q>.67?1.9:0.85;g.fillStyle=dot.s>.88?'#F2F7F5':dot.s>.67?'#22A374':dot.s>.24?'#0E7F8A':'#0E386F';g.globalAlpha=(.20+.55*dot.q)*(1-.20*dot.t);g.beginPath();g.arc(p[0],p[1],size,0,Math.PI*2);g.fill();}
       g.globalAlpha=1;g.globalCompositeOperation='source-over';
     }
     function loop(ms){requestAnimationFrame(loop);if(document.hidden||!visible||reduce.matches||ms-lastDraw<34)return;lastDraw=ms;advance();paint(reduce.matches?3:ms*.001)}
@@ -89,19 +89,20 @@
     float bottom=exp(-pow((u.y-.05)/.39,2.));
     float bloomC=exp(-dot((u-vec2(.70,.13))*vec2(1.45,1.52),(u-vec2(.70,.13))*vec2(1.45,1.52))*3.3);
     float teal=exp(-dot((u-vec2(.38,.52))*vec2(1.8,1.9),(u-vec2(.38,.52))*vec2(1.8,1.9))*3.8);
-    float magenta=exp(-dot((u-vec2(.25,.12))*vec2(1.9,2.0),(u-vec2(.25,.12))*vec2(1.9,2.0))*4.4);
+    float sapphire=exp(-dot((u-vec2(.25,.12))*vec2(1.9,2.0),(u-vec2(.25,.12))*vec2(1.9,2.0))*4.4);
     float lamp=exp(-dot((u-vec2(.77,.035))*vec2(1.7,2.1),(u-vec2(.77,.035))*vec2(1.7,2.1))*7.0);
     float t=u.x-(.83-(u.y-.03)*.42);
     float shaft=exp(-t*t/(.012+.045*u.y))*(.16+mist*.84)*exp(-u.y*1.6);
     float t2=u.x-(.12+(u.y-.03)*.33);
     float shaft2=exp(-t2*t2/(.012+.10*u.y))*(.13+mist*.60)*exp(-u.y*1.25);
-    vec3 ink=vec3(.0035,.009,.013);
-    vec3 col=ink+vec3(.027,.068,.071)*teal+vec3(.046,.025,.061)*magenta;
-    col+=vec3(.22,.14,.18)*bloomC*bottom*(.35+.65*mist);
-    col+=vec3(.35,.29,.32)*lamp*(.78+.22*mist);
-    col+=vec3(.066,.055,.042)*bottom*(.15+.25*mist);
-    col+=vec3(.21,.23,.20)*shaft*.72+vec3(.18,.095,.18)*shaft2*.55;
-    col+=vec3(.022,.035,.034)*mist*bottom;
+    vec3 ink=vec3(.0038,.0082,.011); // Obsidian #070B0F
+    // Sapphire, teal, emerald: colour from the OutbreakSafe mood board.
+    vec3 col=ink+vec3(.010,.057,.072)*teal+vec3(.012,.029,.083)*sapphire;
+    col+=vec3(.058,.20,.17)*bloomC*bottom*(.35+.65*mist);
+    col+=vec3(.14,.27,.22)*lamp*(.78+.22*mist);
+    col+=vec3(.015,.065,.056)*bottom*(.15+.25*mist);
+    col+=vec3(.085,.25,.22)*shaft*.77+vec3(.024,.12,.19)*shaft2*.63;
+    col+=vec3(.015,.049,.047)*mist*bottom;
     float vignette=1.-.36*smoothstep(.28,.78,length(p*vec2(uAspect*.67,1.)));
     outColour=vec4(col*vignette,1.);
   }`;
@@ -162,11 +163,11 @@
     vec2 xy=pos.xy*4.25/depth;xy.x/=uAspect;
     gl_Position=vec4(xy,clamp((5.15-depth)/8.,-.99,.99),1.);
     vNormal=normal;vEye=normalize(vec3(0.,0.,5.15)-pos);vTaper=taper;vId=id;
-    vec3 teal=vec3(.34,.95,.87),lav=vec3(.70,.53,1.),pink=vec3(1.,.65,.71),gold=vec3(1.,.80,.55),ice=vec3(.86,.99,1.);
+    vec3 teal=vec3(.055,.498,.541),emerald=vec3(.133,.639,.455),sapphire=vec3(.055,.22,.435);
+    vec3 mist=vec3(.78,.902,.859),ice=vec3(.949,.969,.961);
     float ribbonHue=.5+.5*sin(t*6.+id*2.8-uTime*.165);
-    vTint=id<.5?mix(teal,lav,ribbonHue*.55):mix(lav,pink,ribbonHue*.52);
-    vTint=mix(vTint,gold,.12+.14*sin(t*3.9+uTime*.195+id));
-    vTint=mix(vTint,ice,.16);
+    vTint=id<.5?mix(teal,mist,.31+.20*ribbonHue):mix(sapphire,emerald,.48+.28*ribbonHue);
+    vTint=mix(vTint,ice,.07+.10*sin(t*3.9+uTime*.195+id));
     vGlint=pow(max(0.,1.-abs(fract(t*1.9-uTime*.24+id*.33)-.5)*2.),13.);
   }`;
   const ribbonFS=`#version 300 es
@@ -181,10 +182,10 @@
     float fres=pow(1.-max(dot(n,viewDir),0.),3.2);
     float spec=pow(max(dot(reflect(-key,n),viewDir),0.),95.);
     float kick=pow(max(dot(reflect(-kicker,n),viewDir),0.),155.);
-    vec3 col=vTint*(.12+.28*fres)+vec3(.9,1.,.99)*spec*2.9+vec3(1.,.73,.92)*kick*2.4;
+    vec3 col=vTint*(.14+.32*fres)+vec3(.949,.969,.961)*spec*3.2+vec3(.133,.84,.57)*kick*2.45;
     col+=vTint*(.52*fres+.7*vGlint);
     if(uMode>.5&&uMode<1.5){outColour=vec4(vTint*(.25+fres*.48),vTaper*.075);return;}
-    if(uMode>1.5){outColour=vec4(vTint*.75+vec3(.77,.98,1.)*(.58*spec+.51*vGlint),vTaper*.43);return;}
+    if(uMode>1.5){outColour=vec4(vTint*.84+vec3(.78,.902,.859)*(.58*spec+.51*vGlint),vTaper*.45);return;}
     outColour=vec4(col,vTaper*(.43+.34*fres));
   }`;
   const particleVS=`#version 300 es
@@ -219,12 +220,14 @@
     if(depthClass>0.)disk*=1.40;
     gl_PointSize=clamp(disk*uPixelRatio*(uMobile>.5?.83:1.),1.,uMobile>.5?26.:34.);
     float hue=fract(s*.83+q*.75);
-    vec3 teal=vec3(.45,.93,.83),violet=vec3(.74,.51,.98),gold=vec3(1.,.78,.46),pink=vec3(1.,.64,.75);
-    vTint=mix(teal,violet,smoothstep(.22,.66,hue));
-    vTint=mix(vTint,gold,smoothstep(.67,.91,hue)*.86);
-    vTint=mix(vTint,pink,smoothstep(.42,.72,hue)*.23);
-    vTint=mix(vTint,mix(gold,vec3(.98,.83,.93),.52),smoothstep(.50,.98,vWarm)*.22);
-    vFocus=focus;vSpec=fract(r*65.+s*111.+t*22.);vWarm=clamp(.64-y*.13,0.,1.);
+    vec3 sapphire=vec3(.055,.22,.435),teal=vec3(.055,.498,.541),emerald=vec3(.133,.639,.455);
+    vec3 mist=vec3(.78,.902,.859),ice=vec3(.949,.969,.961);
+    vWarm=clamp(.64-y*.13,0.,1.);
+    vTint=mix(sapphire,teal,smoothstep(.10,.60,hue));
+    vTint=mix(vTint,emerald,smoothstep(.34,.79,hue)*.86);
+    vTint=mix(vTint,mist,smoothstep(.78,.985,hue)*.66);
+    vTint=mix(vTint,ice,smoothstep(.58,.96,vWarm)*.15);
+    vFocus=focus;vSpec=fract(r*65.+s*111.+t*22.);
     vAlpha=(.36+.76*pow(fract(r*51.2+s*21.1),.75))*(depthClass<0.?.35:1.);
     vAlpha*=mix(.73,1.12,vWarm);
   }`;
@@ -244,8 +247,8 @@
     float soft=exp(-r*r*(2.5+3.5*(1.-vFocus)));
     float core=pow(max(0.,1.-r),4.5);
     float blur=exp(-pow(max(r-.64,0.)/.21,2.));
-    vec3 pearl=vTint*(.20+normal.z*.35+.28*rim)+vec3(1.,.98,.90)*spec*2.5+vec3(.78,.99,1.)*fill*1.45;
-    pearl+=vec3(1.,.90,.76)*vWarm*core*.33;
+    vec3 pearl=vTint*(.25+normal.z*.36+.31*rim)+vec3(.949,.969,.961)*spec*2.55+vec3(.78,.902,.859)*fill*1.65;
+    pearl+=vec3(.133,.639,.455)*vWarm*core*.35;
     vec3 col=mix(pearl,vTint*(.42+.8*blur),vFocus*.76);
     float alpha=mix((.42*soft+.65*core),(.32*blur+.12*soft),vFocus);
     alpha*=1.-smoothstep(.92,1.0,r);
