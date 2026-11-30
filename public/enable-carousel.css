@@ -16,7 +16,7 @@
 .section:has(.os-enable) ._12-column-grid {
   display:grid;
   grid-template-columns:minmax(0, .97fr) minmax(0, 1.03fr);
-  grid-template-rows:auto auto;
+  grid-template-rows:min-content auto;
   align-items:center;
   column-gap:clamp(48px,7vw,140px);
   row-gap:clamp(14px,2.6svh,28px);
