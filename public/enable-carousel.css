@@ -129,3 +129,7 @@
     padding-bottom:clamp(36px,5svh,60px);
   }
 }
+
+/* Cards are now directly tappable without changing the carousel layout. */
+.os-enable__stage{cursor:pointer}
+.os-enable__stage:focus-visible{outline:2px solid #0E7F8A;outline-offset:4px}
