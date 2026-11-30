@@ -209,6 +209,15 @@
       const delta=Number(event.data.deltaY);
       if(Number.isFinite(delta)&&Math.abs(delta)>8)move(Math.sign(delta));
     });
+    // Mobile swipe events occur inside the iframe rather than on the parent.
+    window.addEventListener('message',event=>{
+      if(event.origin!==location.origin ||
+         event.source!==heroFrame?.contentWindow ||
+         event.data?.type!=='outbreaksafe:hero-swipe')return;
+      if(animating)return;
+      const dy=Number(event.data.deltaY);
+      if(Number.isFinite(dy)&&Math.abs(dy)>48)move(Math.sign(dy));
+    });
     // Swipe vertically on phones to ease to the next section. Horizontal
     // carousel swipes and interactions keep their normal behaviour.
     document.addEventListener('touchstart', event => {
