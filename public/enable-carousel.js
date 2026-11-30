@@ -43,7 +43,7 @@
 
   function canAutoplay() {
     return inView && !document.hidden && !reduceMotion.matches &&
-      !hoverReading && !root.contains(document.activeElement);
+      !hoverReading && (!root.contains(document.activeElement) || document.activeElement === stage);
   }
 
   function scheduleNext() {
