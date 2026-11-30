@@ -55,7 +55,7 @@
   if (nav && document.querySelector('.main-wrap > .hero.section')) {
     const main = document.querySelector('.main-wrap');
     const sections = Array.from(main.children).filter(el =>
-      el.matches('.section, .team-circles, .footer') &&
+      el.matches('.section, .team-circles, .footer, .os-partners-strip') &&
       getComputedStyle(el).display !== 'none' &&
       el.getBoundingClientRect().height > 30
     );
@@ -97,7 +97,7 @@
       }
       const current = sections[sectionIndex];
       if (!current) return;
-      const light = current.matches('.team-circles') ||
+      const light = current.matches('.team-circles, .os-partners-strip') ||
         (current.matches('.section') && current.querySelector('.os-enable'));
       nav.classList.toggle('os-nav-light', Boolean(light));
       nav.classList.toggle('os-nav-dark', !light);
