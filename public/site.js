@@ -7,29 +7,42 @@
   // styles.  Own the motion state here instead of relying on those snapshots.
   root.classList.add('motion-ready');
 
-  const menuButton = document.querySelector('.button-menu');
-  const menu = document.querySelector('.nav-content');
-
+  // Detach the navigation from the hero: fixed elements inside the exported
+  // hero can be clipped or transformed by their ancestors on mobile.
+  const nav = document.querySelector('.hero .container-nav');
+  if (nav) {
+    nav.classList.add('os-sticky-nav', 'os-nav-dark');
+    document.body.appendChild(nav);
+  }
+  const menuButton = nav?.querySelector('.button-menu');
+  const menu = nav?.querySelector('.nav-content');
+  const setMenu = (open) => {
+    if (!menuButton || !menu) return;
+    menuButton.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('os-menu-open', open);
+    menu.style.display = open ? 'flex' : 'none';
+    menu.style.opacity = open ? '1' : '0';
+    menu.style.transform = open ? 'translate3d(0,0,0)' : 'translate3d(0,-100%,0)';
+    document.body.classList.toggle('os-menu-lock', open);
+  };
   if (menuButton && menu) {
     menuButton.setAttribute('role', 'button');
     menuButton.setAttribute('tabindex', '0');
     menuButton.setAttribute('aria-label', 'Toggle navigation');
-    menuButton.setAttribute('aria-expanded', 'false');
-
-    const toggleMenu = () => {
-      const open = menuButton.getAttribute('aria-expanded') !== 'true';
-      menuButton.setAttribute('aria-expanded', String(open));
-      menu.style.display = open ? 'flex' : 'none';
-      menu.style.opacity = open ? '1' : '0';
-      menu.style.transform = open ? 'translate3d(0,0,0)' : 'translate3d(0,-100%,0)';
-    };
-
-    menuButton.addEventListener('click', toggleMenu);
+    setMenu(false);
+    const toggle = () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true');
+    menuButton.addEventListener('click', toggle);
     menuButton.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        toggleMenu();
+        toggle();
       }
+    });
+    menu.addEventListener('click', event => {
+      if (event.target.closest('a[href]')) setMenu(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') setMenu(false);
     });
   }
 
@@ -69,4 +82,115 @@
 
     revealTargets.forEach((element) => reveal.observe(element));
   }
+  // Section-to-section navigation on the homepage. Long sections remain
+  // fully readable: move by a viewport until their lower edge is reached.
+  if (nav && document.querySelector('.main-wrap > .hero.section')) {
+    const main = document.querySelector('.main-wrap');
+    const sections = Array.from(main.children).filter(el =>
+      el.matches('.section, .team-circles, .footer') &&
+      getComputedStyle(el).display !== 'none' &&
+      el.getBoundingClientRect().height > 30
+    );
+    let animating = false, lastAction = 0, wheelDelta = 0, touchY = null, touchX = null;
+    const top = el => el.getBoundingClientRect().top + window.scrollY;
+    const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+    const activeSection = () => {
+      const y = window.scrollY + Math.min(window.innerHeight * .28, 180);
+      let current = 0;
+      for (let i = 0; i < sections.length; i++) {
+        if (top(sections[i]) <= y) current = i;
+      }
+      return current;
+    };
+    const updateNav = () => {
+      const current = sections[activeSection()];
+      if (!current) return;
+      const light = current.matches('.team-circles') ||
+        (current.matches('.section') && current.querySelector('.os-enable'));
+      nav.classList.toggle('os-nav-light', Boolean(light));
+      nav.classList.toggle('os-nav-dark', !light);
+    };
+    const move = direction => {
+      if (animating || document.body.classList.contains('os-menu-lock')) return;
+      const y = window.scrollY, vh = window.innerHeight, i = activeSection();
+      const section = sections[i];
+      if (!section) return;
+      const start = top(section), end = start + section.offsetHeight;
+      let destination;
+      if (direction > 0) {
+        // Longer-than-screen sections are traversed in screen-sized steps.
+        destination = end - y > vh * 1.30
+          ? Math.min(y + vh * .86, end - vh * .70)
+          : (sections[i + 1] ? top(sections[i + 1]) : end);
+      } else {
+        destination = y - start > vh * .28
+          ? Math.max(start, y - vh * .86)
+          : (sections[i - 1]
+            ? Math.max(top(sections[i - 1]), top(sections[i]) - vh)
+            : 0);
+      }
+      const max = Math.max(0, document.documentElement.scrollHeight - vh);
+      destination = clamp(destination, 0, max);
+      if (Math.abs(destination - y) < 3) return;
+      if (reduceMotion) {
+        window.scrollTo(0, destination);
+        updateNav();
+        return;
+      }
+      animating = true;
+      lastAction = performance.now();
+      const startY = y, delta = destination - startY, startTime = performance.now();
+      const duration = clamp(Math.abs(delta) * .48, 580, 1050);
+      const ease = t => t < .5 ? 4*t*t*t : 1-Math.pow(-2*t+2, 3)/2;
+      const tick = now => {
+        const t = clamp((now - startTime) / duration, 0, 1);
+        window.scrollTo(0, startY + delta * ease(t));
+        updateNav();
+        if (t < 1) requestAnimationFrame(tick);
+        else { animating = false; lastAction = performance.now(); }
+      };
+      requestAnimationFrame(tick);
+    };
+    updateNav();
+    window.addEventListener('scroll', updateNav, {passive:true});
+    window.addEventListener('resize', updateNav, {passive:true});
+
+    const ignored = target => Boolean(target?.closest(
+      'input, textarea, select, button, [contenteditable], .os-enable__stage, .nav-content, [data-lenis-prevent]'
+    ));
+    window.addEventListener('wheel', event => {
+      if (event.ctrlKey || event.metaKey || ignored(event.target)) return;
+      if (document.body.classList.contains('os-menu-lock')) return;
+      event.preventDefault();
+      if (animating || performance.now() - lastAction < 210) return;
+      wheelDelta += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
+      if (Math.abs(wheelDelta) < 24) return;
+      const dir = Math.sign(wheelDelta);
+      wheelDelta = 0;
+      move(dir);
+    }, {passive:false});
+
+    // Swipe vertically on phones to ease to the next section. Horizontal
+    // carousel swipes and interactions keep their normal behaviour.
+    document.addEventListener('touchstart', event => {
+      if (event.touches.length !== 1 || ignored(event.target)) { touchY = null; return; }
+      touchY = event.touches[0].clientY;
+      touchX = event.touches[0].clientX;
+    }, {passive:true});
+    document.addEventListener('touchmove', event => {
+      if (touchY === null || event.touches.length !== 1) return;
+      const dy = event.touches[0].clientY - touchY;
+      const dx = event.touches[0].clientX - touchX;
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.2) event.preventDefault();
+    }, {passive:false});
+    document.addEventListener('touchend', event => {
+      if (touchY === null || !event.changedTouches.length) return;
+      const dy = event.changedTouches[0].clientY - touchY;
+      const dx = event.changedTouches[0].clientX - touchX;
+      touchY = null;
+      if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx) * 1.2) move(dy < 0 ? 1 : -1);
+    }, {passive:true});
+    document.addEventListener('touchcancel', () => { touchY = null; }, {passive:true});
+  }
+
 })();
