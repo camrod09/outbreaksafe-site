@@ -4,8 +4,8 @@
   background:#F2F7F5;
   color:#070B0F;
   border:0;
-  min-height:210px;
-  padding:28px 0;
+  min-height:176px;
+  padding:22px 0;
   display:flex;
   align-items:center;
 }
@@ -46,21 +46,21 @@
   flex:0 1 auto;
   object-fit:contain;
   height:auto;
-  max-height:124px;
+  max-height:100px;
   min-width:0;
   /* Remove the logos' white rectangular backgrounds without changing the art. */
   mix-blend-mode:multiply;
 }
 .os-partners-strip .os-partners-logo--mobius {
-  width:clamp(305px,23vw,390px);
+  width:clamp(240px,18vw,295px);
 }
 .os-partners-strip .os-partners-logo--rmit {
-  width:clamp(230px,17.5vw,300px);
+  width:clamp(175px,13.4vw,230px);
 }
 @media(max-width:1200px) {
   .os-partners-strip {
     min-height:0;
-    padding:35px 0;
+    padding:28px 0;
   }
   .os-partners-strip .os-partners-inner {
     flex-direction:column;
@@ -76,15 +76,15 @@
     gap:clamp(30px,5vw,65px);
   }
   .os-partners-strip .os-partners-logo--mobius {
-    width:min(43vw,375px);
+    width:min(38vw,280px);
   }
   .os-partners-strip .os-partners-logo--rmit {
-    width:min(32vw,275px);
+    width:min(28vw,210px);
   }
 }
 @media(max-width:600px) {
   .os-partners-strip {
-    padding:34px 0 40px;
+    padding:28px 0 32px;
   }
   .os-partners-strip .os-partners-logos {
     flex-direction:column;
@@ -92,10 +92,10 @@
     gap:23px;
   }
   .os-partners-strip .os-partners-logo--mobius {
-    width:min(100%,340px);
+    width:min(100%,260px);
   }
   .os-partners-strip .os-partners-logo--rmit {
-    width:min(85%,260px);
+    width:min(85%,200px);
   }
 }
 
@@ -109,4 +109,14 @@ body::-webkit-scrollbar {
   display:none;
   width:0;
   height:0;
+}
+
+/* Native touchscreen scrolling must pass through the visual hero iframe. */
+@media(max-width:767px), (pointer:coarse) {
+  .hero .premium-hero-frame {
+    pointer-events:none!important;
+  }
+  .hero .hero-image-wrap {
+    touch-action:pan-y;
+  }
 }
