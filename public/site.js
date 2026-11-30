@@ -92,6 +92,36 @@
       el.getBoundingClientRect().height > 30
     );
     let animating = false, lastAction = 0, wheelDelta = 0, touchY = null, touchX = null;
+    // Give the cinematic sculpture four intermediate scroll positions before
+    // moving to the first content section. No artificial empty page height.
+    const heroSteps = 4;
+    let heroStep = 0;
+    let heroStepTarget = 0;
+    let heroStepAnimation = null;
+    const heroFrame = document.querySelector('.hero .premium-hero-frame');
+    const sendHeroStep = value => {
+      if (!heroFrame?.contentWindow) return;
+      heroFrame.contentWindow.postMessage(
+        {type:'outbreaksafe:hero-scroll',progress:Math.max(0,Math.min(1,value))},
+        location.origin
+      );
+    };
+    function animateHeroStep(next) {
+      heroStepTarget = Math.max(0,Math.min(heroSteps,next));
+      if (heroStepAnimation) cancelAnimationFrame(heroStepAnimation);
+      const startValue = heroStep, distance = heroStepTarget - startValue;
+      const started = performance.now(), duration = reduceMotion ? 1 : 720;
+      const tick = now => {
+        const t = Math.min(1,(now-started)/duration);
+        const eased = t*t*(3-2*t);
+        heroStep = startValue + distance*eased;
+        sendHeroStep(heroStep/heroSteps);
+        if(t<1) heroStepAnimation=requestAnimationFrame(tick);
+        else {heroStep=heroStepTarget;heroStepAnimation=null;}
+      };
+      heroStepAnimation=requestAnimationFrame(tick);
+    }
+    heroFrame?.addEventListener('load',()=>sendHeroStep(heroStep/heroSteps));
     const top = el => el.getBoundingClientRect().top + window.scrollY;
     const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
     const activeSection = () => {
@@ -120,6 +150,16 @@
     const move = direction => {
       if (animating || document.body.classList.contains('os-menu-lock')) return;
       const y = window.scrollY, vh = window.innerHeight, i = activeSection();
+      if (i === 0 && direction > 0 && heroStepTarget < heroSteps) {
+        animateHeroStep(heroStepTarget + 1);
+        lastAction = performance.now();
+        return;
+      }
+      if (i === 0 && direction < 0 && heroStepTarget > 0) {
+        animateHeroStep(heroStepTarget - 1);
+        lastAction = performance.now();
+        return;
+      }
       const section = sections[i];
       if (!section) return;
       const start = top(section), end = start + section.offsetHeight;
@@ -139,6 +179,13 @@
       const max = Math.max(0, document.documentElement.scrollHeight - vh);
       destination = clamp(destination, 0, max);
       if (Math.abs(destination - y) < 3) return;
+      // Returning upwards from the first content block should re-enter the
+      // completed hero sequence, ready for four reverse scroll steps.
+      if (i === 1 && direction < 0 && destination < top(sections[1])) {
+        heroStepTarget = heroSteps;
+        heroStep = heroSteps;
+        sendHeroStep(1);
+      }
       if (reduceMotion) {
         window.scrollTo(0, destination);
         updateNav();
