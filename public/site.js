@@ -121,10 +121,7 @@
       animating = true;
       lastAction = performance.now();
       const started = performance.now();
-      const duration = clamp(
-        Math.abs(delta) / Math.max(1, window.innerHeight) * 3200,
-        2200, 3600
-      );
+      const duration = reduceMotion ? 0 : 1200;
       const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
       const tick = now => {
         const t = clamp((now - started) / duration, 0, 1);
