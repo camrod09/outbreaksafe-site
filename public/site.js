@@ -122,8 +122,8 @@
       lastAction = performance.now();
       const started = performance.now();
       const duration = clamp(
-        Math.abs(delta) / Math.max(1, window.innerHeight) * 4800,
-        2800, 5200
+        Math.abs(delta) / Math.max(1, window.innerHeight) * 3200,
+        2200, 3600
       );
       const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
       const tick = now => {
@@ -147,15 +147,10 @@
     const move = direction => {
       if (animating) return;
       const y = window.scrollY, vh = window.innerHeight, i = activeSection();
-      // Down from the hero or up from the first content section: one gentle,
-      // uninterrupted auto-scroll with the animation moving behind it.
+      // The slower cinematic hero journey is triggered only going down.
+      // Upward movement uses the standard, quicker section navigation.
       if (i === 0 && direction > 0 && sections[1]) {
         heroJourney(1);
-        return;
-      }
-      if (direction < 0 && sections[1] &&
-          (i === 0 || (i === 1 && y <= top(sections[1]) + vh * .28))) {
-        heroJourney(-1);
         return;
       }
       const section = sections[i];
