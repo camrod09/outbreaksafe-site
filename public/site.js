@@ -224,6 +224,15 @@
       move(dir);
     }, {passive:false});
 
+    // Scroll gestures originating over the full-screen hero iframe.
+    window.addEventListener('message',event=>{
+      if(event.origin!==location.origin ||
+         event.source!==heroFrame?.contentWindow ||
+         event.data?.type!=='outbreaksafe:hero-wheel')return;
+      if(animating||performance.now()-lastAction<210)return;
+      const delta=Number(event.data.deltaY);
+      if(Number.isFinite(delta)&&Math.abs(delta)>8)move(Math.sign(delta));
+    });
     // Swipe vertically on phones to ease to the next section. Horizontal
     // carousel swipes and interactions keep their normal behaviour.
     document.addEventListener('touchstart', event => {
