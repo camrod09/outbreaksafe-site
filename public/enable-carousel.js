@@ -6,7 +6,8 @@
 
   const slides = Array.from(root.querySelectorAll('.os-enable__slide'));
   const dots = Array.from(root.querySelectorAll('.os-enable__dot'));
-  if (slides.length !== 3 || dots.length !== slides.length) return;
+  const stage = root.querySelector('.os-enable__stage');
+  if (slides.length !== 3 || dots.length !== slides.length || !stage) return;
 
   // Allow each card to be read before advancing; only count time while visible.
   const READ_TIME_MS = 9500;
@@ -17,6 +18,8 @@
   let hoverReading = false;
   let hasEntered = false;
   let dragX = null;
+  let dragY = null;
+  let suppressTapUntil = 0;
 
   function show(index) {
     current = (index + slides.length) % slides.length;
@@ -62,17 +65,44 @@
     dot.addEventListener('click', () => select(i));
   });
 
-  root.addEventListener('pointerdown', event => {
+  // The full card is tappable/clickable; a horizontal swipe still works.
+  // Distinguish intentional taps from dragging or a vertical page scroll.
+  stage.tabIndex = 0;
+  stage.setAttribute('aria-label', 'Tap to see the next sensing card, or swipe horizontally');
+  stage.addEventListener('pointerdown', event => {
     if (event.target.closest('button')) return;
     dragX = event.clientX;
+    dragY = event.clientY;
   });
-  root.addEventListener('pointerup', event => {
+  stage.addEventListener('pointerup', event => {
     if (dragX === null) return;
     const dx = event.clientX - dragX;
+    const dy = event.clientY - dragY;
     dragX = null;
-    if (Math.abs(dx) > 55) select(current + (dx < 0 ? 1 : -1));
+    dragY = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) {
+      suppressTapUntil = performance.now() + 450;
+      select(current + (dx < 0 ? 1 : -1));
+    } else if (Math.abs(dx) > 12 || Math.abs(dy) > 12) {
+      suppressTapUntil = performance.now() + 450;
+    }
   });
-  root.addEventListener('pointercancel', () => { dragX = null; });
+  stage.addEventListener('pointercancel', () => {
+    dragX = null;
+    dragY = null;
+    suppressTapUntil = performance.now() + 450;
+  });
+  stage.addEventListener('click', event => {
+    if (event.target.closest('button') || performance.now() < suppressTapUntil) return;
+    select(current + 1);
+  });
+  stage.addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft' ||
+        event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      select(current + (event.key === 'ArrowLeft' ? -1 : 1));
+    }
+  });
 
   // Deliberately hovering over the copy pauses for additional reading time.
   // A stationary pointer after an automatic section scroll does not pause it.
