@@ -246,8 +246,7 @@
   .section:has(.os-enable) .os-enable__dot{transition:none}
 }
 
-/* Mobile correction: never squeeze three labelled steps into narrow columns.
-   Each stage is a clear full-width tap target beneath the image and copy. */
+/* Mobile: keep all three steps in a single horizontal row without label collisions. */
 @media(max-width:767px){
   .section:has(.os-enable){
     height:auto!important;
@@ -288,37 +287,38 @@
     margin-top:18px;
   }
   .section:has(.os-enable) .os-enable__progress{
-    display:flex;
-    width:100%;
-    min-width:0;
-    flex-direction:column;
-    align-items:stretch;
-    gap:0;
-  }
-  .section:has(.os-enable) .os-enable__dot,
-  .section:has(.os-enable) .os-enable__dot[aria-current="true"]{
     display:grid;
     width:100%;
     min-width:0;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    align-items:stretch;
+    gap:clamp(6px,2vw,12px);
+  }
+  .section:has(.os-enable) .os-enable__dot,
+  .section:has(.os-enable) .os-enable__dot[aria-current="true"]{
+    display:flex;
+    width:100%;
+    min-width:0;
     height:auto;
-    min-height:52px;
-    grid-template-columns:36px minmax(0,1fr);
+    min-height:76px;
+    flex-direction:column;
     align-items:center;
-    justify-content:stretch;
-    gap:12px;
-    padding:12px 4px;
+    justify-content:flex-start;
+    gap:8px;
+    padding:12px 3px 8px;
     margin:0;
-    text-align:left;
+    text-align:center;
     border:0;
-    border-bottom:1px solid rgba(14,127,138,.14);
+    border-top:1px solid rgba(14,127,138,.16);
     border-radius:0;
     box-shadow:none;
     background:transparent;
     transform:none;
     white-space:normal;
   }
-  .section:has(.os-enable) .os-enable__dot:last-child{
-    border-bottom:0;
+  .section:has(.os-enable) .os-enable__dot[aria-current="true"]{
+    border-top:2px solid #22A374;
+    padding-top:11px;
   }
   .section:has(.os-enable) .os-enable__step-number{
     display:block;
@@ -329,10 +329,10 @@
     display:block;
     width:100%;
     min-width:0;
-    font-size:clamp(14px,3.6vw,16px);
-    line-height:1.3;
+    font-size:clamp(11px,2.9vw,14px);
+    line-height:1.25;
     white-space:normal;
-    overflow-wrap:break-word;
+    overflow-wrap:normal;
     word-break:normal;
   }
 }
