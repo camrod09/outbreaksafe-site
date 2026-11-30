@@ -14,38 +14,6 @@
     nav.classList.add('os-sticky-nav', 'os-nav-dark');
     document.body.appendChild(nav);
   }
-  const menuButton = nav?.querySelector('.button-menu');
-  const menu = nav?.querySelector('.nav-content');
-  const setMenu = (open) => {
-    if (!menuButton || !menu) return;
-    menuButton.setAttribute('aria-expanded', String(open));
-    nav.classList.toggle('os-menu-open', open);
-    menu.style.display = open ? 'flex' : 'none';
-    menu.style.opacity = open ? '1' : '0';
-    menu.style.transform = open ? 'translate3d(0,0,0)' : 'translate3d(0,-100%,0)';
-    document.body.classList.toggle('os-menu-lock', open);
-  };
-  if (menuButton && menu) {
-    menuButton.setAttribute('role', 'button');
-    menuButton.setAttribute('tabindex', '0');
-    menuButton.setAttribute('aria-label', 'Toggle navigation');
-    setMenu(false);
-    const toggle = () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true');
-    menuButton.addEventListener('click', toggle);
-    menuButton.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        toggle();
-      }
-    });
-    menu.addEventListener('click', event => {
-      if (event.target.closest('a[href]')) setMenu(false);
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') setMenu(false);
-    });
-  }
-
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener('click', (event) => {
       const target = document.querySelector(link.getAttribute('href'));
@@ -92,12 +60,11 @@
       el.getBoundingClientRect().height > 30
     );
     let animating = false, lastAction = 0, wheelDelta = 0, touchY = null, touchX = null;
-    // Give the cinematic sculpture four intermediate scroll positions before
-    // moving to the first content section. No artificial empty page height.
+
+    // One scroll gesture starts the full automatic cinematic journey.
     const heroSteps = 4;
     let heroStep = 0;
     let heroStepTarget = 0;
-    let heroStepAnimation = null;
     const heroFrame = document.querySelector('.hero .premium-hero-frame');
     const sendHeroStep = value => {
       if (!heroFrame?.contentWindow) return;
@@ -106,21 +73,33 @@
         location.origin
       );
     };
-    function animateHeroStep(next) {
-      heroStepTarget = Math.max(0,Math.min(heroSteps,next));
-      if (heroStepAnimation) cancelAnimationFrame(heroStepAnimation);
-      const startValue = heroStep, distance = heroStepTarget - startValue;
-      const started = performance.now(), duration = reduceMotion ? 1 : 720;
-      const tick = now => {
-        const t = Math.min(1,(now-started)/duration);
-        const eased = t*t*(3-2*t);
-        heroStep = startValue + distance*eased;
+    const easing = t => t*t*(3-2*t);
+    const playHeroSequence = (direction, completed) => {
+      if(animating) return;
+      animating = true;
+      heroStepTarget = direction > 0 ? heroSteps : 0;
+      const initial = heroStep, distance = heroStepTarget-initial;
+      const started = performance.now();
+      const duration = Math.max(1,Math.abs(distance)*(reduceMotion?1:880));
+      const frame = now => {
+        const elapsed = Math.min(1,(now-started)/duration);
+        const scaled = elapsed*Math.abs(distance);
+        const whole = Math.min(Math.max(0,Math.abs(distance)-1),Math.floor(scaled));
+        const miniProgress = easing(Math.min(1,scaled-whole));
+        const advance = Math.abs(distance)===0?0:whole+miniProgress;
+        heroStep = initial+Math.sign(distance)*advance;
         sendHeroStep(heroStep/heroSteps);
-        if(t<1) heroStepAnimation=requestAnimationFrame(tick);
-        else {heroStep=heroStepTarget;heroStepAnimation=null;}
+        if(elapsed<1)requestAnimationFrame(frame);
+        else {
+          heroStep=heroStepTarget;
+          sendHeroStep(heroStep/heroSteps);
+          animating=false;
+          lastAction=performance.now();
+          if(completed)completed();
+        }
       };
-      heroStepAnimation=requestAnimationFrame(tick);
-    }
+      requestAnimationFrame(frame);
+    };
     heroFrame?.addEventListener('load',()=>sendHeroStep(heroStep/heroSteps));
     const top = el => el.getBoundingClientRect().top + window.scrollY;
     const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
@@ -148,16 +127,14 @@
       nav.classList.toggle('os-nav-dark', !light);
     };
     const move = direction => {
-      if (animating || document.body.classList.contains('os-menu-lock')) return;
+      if (animating) return;
       const y = window.scrollY, vh = window.innerHeight, i = activeSection();
       if (i === 0 && direction > 0 && heroStepTarget < heroSteps) {
-        animateHeroStep(heroStepTarget + 1);
-        lastAction = performance.now();
+        playHeroSequence(1,()=>move(1));
         return;
       }
       if (i === 0 && direction < 0 && heroStepTarget > 0) {
-        animateHeroStep(heroStepTarget - 1);
-        lastAction = performance.now();
+        playHeroSequence(-1);
         return;
       }
       const section = sections[i];
@@ -214,7 +191,6 @@
     ));
     window.addEventListener('wheel', event => {
       if (event.ctrlKey || event.metaKey || ignored(event.target)) return;
-      if (document.body.classList.contains('os-menu-lock')) return;
       event.preventDefault();
       if (animating || performance.now() - lastAction < 210) return;
       wheelDelta += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
