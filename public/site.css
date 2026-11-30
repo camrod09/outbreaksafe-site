@@ -1405,3 +1405,22 @@ body.os-menu-lock{overflow:hidden!important}
   body>.os-sticky-nav .menu-icon-wrap::before,
   body>.os-sticky-nav .menu-icon-wrap::after{transition:none!important}
 }
+
+/* Minimal transparent navigation: no frosted glass, divider or hamburger. */
+body>.os-sticky-nav,body>.os-sticky-nav.os-nav-light{
+ --os-nav-surface:transparent!important;
+ background:transparent!important;
+ background-color:transparent!important;
+ border:0!important;border-bottom:0!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+body>.os-sticky-nav .button-menu .menu-icon-wrap{display:none!important}
+body>.os-sticky-nav .button-menu::after{
+ content:"Menu";display:block;
+ font-family:var(--primary),Arial,sans-serif;font-size:14px;font-weight:500;
+ letter-spacing:.01em;line-height:1;color:inherit;
+}
+body>.os-sticky-nav.os-menu-open .button-menu::after{content:"Close"}
+body>.os-sticky-nav .button-menu{width:auto!important;min-width:52px!important;padding:0 8px}
+body>.os-sticky-nav.os-menu-open{background:transparent!important}
