@@ -61,10 +61,8 @@
     );
     let animating = false, lastAction = 0, wheelDelta = 0, touchY = null, touchX = null;
 
-    // One scroll gesture starts the full automatic cinematic journey.
-    const heroSteps = 4;
-    let heroStep = 0;
-    let heroStepTarget = 0;
+    // One wheel gesture starts a single, continuous page journey. Rotate the
+    // WebGL sculpture in sync with actual scrolling, not four stationary beats.
     const heroFrame = document.querySelector('.hero .premium-hero-frame');
     const sendHeroStep = value => {
       if (!heroFrame?.contentWindow) return;
@@ -73,36 +71,14 @@
         location.origin
       );
     };
-    const easing = t => t*t*(3-2*t);
-    const playHeroSequence = (direction, completed) => {
-      if(animating) return;
-      animating = true;
-      heroStepTarget = direction > 0 ? heroSteps : 0;
-      const initial = heroStep, distance = heroStepTarget-initial;
-      const started = performance.now();
-      const duration = Math.max(1,Math.abs(distance)*(reduceMotion?1:880));
-      const frame = now => {
-        const elapsed = Math.min(1,(now-started)/duration);
-        const scaled = elapsed*Math.abs(distance);
-        const whole = Math.min(Math.max(0,Math.abs(distance)-1),Math.floor(scaled));
-        const miniProgress = easing(Math.min(1,scaled-whole));
-        const advance = Math.abs(distance)===0?0:whole+miniProgress;
-        heroStep = initial+Math.sign(distance)*advance;
-        sendHeroStep(heroStep/heroSteps);
-        if(elapsed<1)requestAnimationFrame(frame);
-        else {
-          heroStep=heroStepTarget;
-          sendHeroStep(heroStep/heroSteps);
-          animating=false;
-          lastAction=performance.now();
-          if(completed)completed();
-        }
-      };
-      requestAnimationFrame(frame);
-    };
-    heroFrame?.addEventListener('load',()=>sendHeroStep(heroStep/heroSteps));
     const top = el => el.getBoundingClientRect().top + window.scrollY;
     const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+    const syncHeroFromScroll = () => {
+      if (sections.length < 2) return;
+      const start = top(sections[0]), finish = top(sections[1]);
+      sendHeroStep(clamp((window.scrollY - start) / Math.max(1, finish - start), 0, 1));
+    };
+    heroFrame?.addEventListener('load', syncHeroFromScroll);
     const activeSection = () => {
       const y = window.scrollY + Math.min(window.innerHeight * .28, 180);
       let current = 0;
@@ -126,15 +102,60 @@
       nav.classList.toggle('os-nav-light', Boolean(light));
       nav.classList.toggle('os-nav-dark', !light);
     };
+    const heroJourney = direction => {
+      if (animating || sections.length < 2) return;
+      const startY = window.scrollY;
+      const destination = direction > 0 ? top(sections[1]) : top(sections[0]);
+      const delta = destination - startY;
+      if (Math.abs(delta) < 3) return;
+      if (reduceMotion) {
+        window.scrollTo(0, destination);
+        syncHeroFromScroll();
+        updateNav();
+        lastAction = performance.now();
+        return;
+      }
+
+      // The hero remains in the viewport while the page *gradually* travels
+      // towards the next section. Its rotation follows every scroll frame.
+      animating = true;
+      lastAction = performance.now();
+      const started = performance.now();
+      const duration = clamp(
+        Math.abs(delta) / Math.max(1, window.innerHeight) * 4800,
+        2800, 5200
+      );
+      const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+      const tick = now => {
+        const t = clamp((now - started) / duration, 0, 1);
+        const y = startY + delta * ease(t);
+        window.scrollTo(0, y);
+        syncHeroFromScroll();
+        updateNav();
+        if (t < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          window.scrollTo(0, destination);
+          syncHeroFromScroll();
+          updateNav();
+          animating = false;
+          lastAction = performance.now();
+        }
+      };
+      requestAnimationFrame(tick);
+    };
     const move = direction => {
       if (animating) return;
       const y = window.scrollY, vh = window.innerHeight, i = activeSection();
-      if (i === 0 && direction > 0 && heroStepTarget < heroSteps) {
-        playHeroSequence(1,()=>move(1));
+      // Down from the hero or up from the first content section: one gentle,
+      // uninterrupted auto-scroll with the animation moving behind it.
+      if (i === 0 && direction > 0 && sections[1]) {
+        heroJourney(1);
         return;
       }
-      if (i === 0 && direction < 0 && heroStepTarget > 0) {
-        playHeroSequence(-1);
+      if (direction < 0 && sections[1] &&
+          (i === 0 || (i === 1 && y <= top(sections[1]) + vh * .28))) {
+        heroJourney(-1);
         return;
       }
       const section = sections[i];
@@ -156,13 +177,6 @@
       const max = Math.max(0, document.documentElement.scrollHeight - vh);
       destination = clamp(destination, 0, max);
       if (Math.abs(destination - y) < 3) return;
-      // Returning upwards from the first content block should re-enter the
-      // completed hero sequence, ready for four reverse scroll steps.
-      if (i === 1 && direction < 0 && destination < top(sections[1])) {
-        heroStepTarget = heroSteps;
-        heroStep = heroSteps;
-        sendHeroStep(1);
-      }
       if (reduceMotion) {
         window.scrollTo(0, destination);
         updateNav();
@@ -183,8 +197,15 @@
       requestAnimationFrame(tick);
     };
     updateNav();
-    window.addEventListener('scroll', updateNav, {passive:true});
-    window.addEventListener('resize', updateNav, {passive:true});
+    syncHeroFromScroll();
+    window.addEventListener('scroll', () => {
+      updateNav();
+      syncHeroFromScroll();
+    }, {passive:true});
+    window.addEventListener('resize', () => {
+      updateNav();
+      syncHeroFromScroll();
+    }, {passive:true});
 
     const ignored = target => Boolean(target?.closest(
       'input, textarea, select, button, [contenteditable], .os-enable__stage, .nav-content, [data-lenis-prevent]'
