@@ -59,6 +59,9 @@
       getComputedStyle(el).display !== 'none' &&
       el.getBoundingClientRect().height > 30
     );
+    // Mobile and touch-first devices use the browser's native, free scrolling.
+    // Keep desktop's section snapping and the nav/hero scroll synchronisation.
+    const nativeMobileScroll = window.matchMedia('(max-width: 767px), (pointer: coarse)');
     let animating = false, lastAction = 0, wheelDelta = 0, touchY = null, touchX = null;
 
     // One wheel gesture starts a single, continuous page journey. Rotate the
@@ -103,7 +106,7 @@
       nav.classList.toggle('os-nav-dark', !light);
     };
     const heroJourney = direction => {
-      if (animating || sections.length < 2) return;
+      if (nativeMobileScroll.matches || animating || sections.length < 2) return;
       const startY = window.scrollY;
       const destination = direction > 0 ? top(sections[1]) : top(sections[0]);
       const delta = destination - startY;
@@ -142,7 +145,7 @@
       requestAnimationFrame(tick);
     };
     const move = direction => {
-      if (animating) return;
+      if (nativeMobileScroll.matches || animating) return;
       const y = window.scrollY, vh = window.innerHeight, i = activeSection();
       // The slower cinematic hero journey is triggered only going down.
       // Upward movement uses the standard, quicker section navigation.
@@ -203,7 +206,7 @@
       'input, textarea, select, button, [contenteditable], .os-enable__stage, .nav-content, [data-lenis-prevent]'
     ));
     window.addEventListener('wheel', event => {
-      if (event.ctrlKey || event.metaKey || ignored(event.target)) return;
+      if (nativeMobileScroll.matches || event.ctrlKey || event.metaKey || ignored(event.target)) return;
       event.preventDefault();
       if (animating || performance.now() - lastAction < 210) return;
       wheelDelta += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
@@ -217,7 +220,7 @@
     window.addEventListener('message',event=>{
       if(event.origin!==location.origin ||
          event.source!==heroFrame?.contentWindow ||
-         event.data?.type!=='outbreaksafe:hero-wheel')return;
+         event.data?.type!=='outbreaksafe:hero-wheel' || nativeMobileScroll.matches)return;
       if(animating||performance.now()-lastAction<210)return;
       const delta=Number(event.data.deltaY);
       if(Number.isFinite(delta)&&Math.abs(delta)>8)move(Math.sign(delta));
@@ -226,7 +229,7 @@
     window.addEventListener('message',event=>{
       if(event.origin!==location.origin ||
          event.source!==heroFrame?.contentWindow ||
-         event.data?.type!=='outbreaksafe:hero-swipe')return;
+         event.data?.type!=='outbreaksafe:hero-swipe' || nativeMobileScroll.matches)return;
       if(animating)return;
       const dy=Number(event.data.deltaY);
       if(Number.isFinite(dy)&&Math.abs(dy)>48)move(Math.sign(dy));
@@ -234,18 +237,18 @@
     // Swipe vertically on phones to ease to the next section. Horizontal
     // carousel swipes and interactions keep their normal behaviour.
     document.addEventListener('touchstart', event => {
-      if (event.touches.length !== 1 || ignored(event.target)) { touchY = null; return; }
+      if (nativeMobileScroll.matches || event.touches.length !== 1 || ignored(event.target)) { touchY = null; return; }
       touchY = event.touches[0].clientY;
       touchX = event.touches[0].clientX;
     }, {passive:true});
     document.addEventListener('touchmove', event => {
-      if (touchY === null || event.touches.length !== 1) return;
+      if (nativeMobileScroll.matches || touchY === null || event.touches.length !== 1) return;
       const dy = event.touches[0].clientY - touchY;
       const dx = event.touches[0].clientX - touchX;
       if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.2) event.preventDefault();
     }, {passive:false});
     document.addEventListener('touchend', event => {
-      if (touchY === null || !event.changedTouches.length) return;
+      if (nativeMobileScroll.matches || touchY === null || !event.changedTouches.length) return;
       const dy = event.changedTouches[0].clientY - touchY;
       const dx = event.changedTouches[0].clientX - touchX;
       touchY = null;
