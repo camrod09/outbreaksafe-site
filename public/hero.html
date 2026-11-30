@@ -29,7 +29,11 @@
     try{if(window.parent!==window&&window.parent.document)page=window.parent}catch(_){}
     const y=Math.max(0,page.scrollY||page.pageYOffset||0);
     const height=Math.max(1,page.innerHeight||host.clientHeight);
-    turn.scrollTarget=Math.min(y/height,1.5)*Math.PI*1.15;
+    if (window.__outbreaksafeHeroProgress !== undefined) {
+      turn.scrollTarget=window.__outbreaksafeHeroProgress*Math.PI*1.9;
+    } else {
+      turn.scrollTarget=Math.min(y/height,1.5)*Math.PI*1.15;
+    }
   }
   try{
     const page=window.parent!==window&&window.parent.document?window.parent:window;
@@ -37,6 +41,13 @@
     page.addEventListener('resize',syncPageScroll,{passive:true});
     syncPageScroll();
   }catch(_){window.addEventListener('scroll',syncPageScroll,{passive:true});syncPageScroll();}
+  window.addEventListener('message',event=>{
+    if(event.origin!==location.origin || event.data?.type!=='outbreaksafe:hero-scroll')return;
+    const progress=Number(event.data.progress);
+    if(!Number.isFinite(progress))return;
+    window.__outbreaksafeHeroProgress=Math.max(0,Math.min(1,progress));
+    turn.scrollTarget=window.__outbreaksafeHeroProgress*Math.PI*1.9;
+  });
   function advance(){
     if(!turn.drag&&!reduce.matches){turn.target+=.0018+turn.velocity;turn.velocity*=.94;if(Math.abs(turn.velocity)<.000015)turn.velocity=0;}
     turn.scrollYaw+=(turn.scrollTarget-turn.scrollYaw)*.13;
