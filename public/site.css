@@ -1424,3 +1424,37 @@ body>.os-sticky-nav .button-menu::after{
 body>.os-sticky-nav.os-menu-open .button-menu::after{content:"Close"}
 body>.os-sticky-nav .button-menu{width:auto!important;min-width:52px!important;padding:0 8px}
 body>.os-sticky-nav.os-menu-open{background:transparent!important}
+
+/* OutbreakSafe palette wordmark for light sections.
+   Mask the existing logo silhouette; the original white logo remains on dark sections. */
+body>.os-sticky-nav .logo-link::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+  background:linear-gradient(100deg,#117A62 0%,#22A374 67%,#0E7F8A 100%);
+  -webkit-mask-image:url("/outbreaksafe-logo.svg");
+  mask-image:url("/outbreaksafe-logo.svg");
+  -webkit-mask-position:center;
+  mask-position:center;
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  -webkit-mask-size:contain;
+  mask-size:contain;
+  transition:opacity .35s ease;
+}
+body>.os-sticky-nav .nav-logo{
+  transition:opacity .35s ease,filter .35s ease;
+}
+body>.os-sticky-nav.os-nav-light:not(.os-menu-open) .nav-logo{
+  filter:none!important;
+  opacity:0;
+}
+body>.os-sticky-nav.os-nav-light:not(.os-menu-open) .logo-link::after{
+  opacity:1;
+}
+@media(prefers-reduced-motion:reduce){
+  body>.os-sticky-nav .logo-link::after,
+  body>.os-sticky-nav .nav-logo{transition:none!important}
+}
