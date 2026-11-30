@@ -103,7 +103,14 @@
       return current;
     };
     const updateNav = () => {
-      const current = sections[activeSection()];
+      // Sample the section directly beneath the fixed header, not the centre
+      // of the viewport, so the logo changes as soon as a new colour reaches it.
+      const atHeader = window.scrollY + (nav.offsetHeight || 76) + 8;
+      let sectionIndex = 0;
+      for (let i = 0; i < sections.length; i++) {
+        if (top(sections[i]) <= atHeader) sectionIndex = i;
+      }
+      const current = sections[sectionIndex];
       if (!current) return;
       const light = current.matches('.team-circles') ||
         (current.matches('.section') && current.querySelector('.os-enable'));
