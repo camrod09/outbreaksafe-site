@@ -1332,3 +1332,76 @@ figcaption { text-align: left; margin-top: 5px; margin-bottom: 3rem; }
 .section.relative:has([data-cms-id="index-173"]) .heading-wrap::after,
 .section.relative:has([data-cms-id="index-173"]) .text-wrap::after{content:none!important}
 @media(max-width:700px){.section.relative:has([data-cms-id="index-173"]) .background-image-wrap img.os-mission-artwork{object-position:60% center!important}}
+
+/* Native OutbreakSafe navigation — fixed independently from the hero.
+   The nav changes contrast based on the section beneath it. */
+body>.os-sticky-nav{
+  --os-nav-ink:#F2F7F5;
+  --os-nav-surface:rgba(7,11,15,.40);
+  position:fixed!important;inset:0 0 auto!important;
+  z-index:2147482000!important;
+  width:100%!important;min-height:76px;height:76px;
+  padding:0 clamp(18px,3.5vw,52px)!important;
+  box-sizing:border-box;display:flex!important;align-items:center!important;
+  justify-content:space-between!important;
+  color:var(--os-nav-ink)!important;
+  background:var(--os-nav-surface)!important;
+  border-bottom:1px solid rgba(199,230,219,.10);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  transition:background-color .48s ease,color .48s ease,border-color .48s ease;
+  pointer-events:auto!important;
+}
+body>.os-sticky-nav.os-nav-light{
+  --os-nav-ink:#070B0F;
+  --os-nav-surface:rgba(242,247,245,.86);
+  border-bottom-color:rgba(14,127,138,.12);
+}
+body>.os-sticky-nav .logo-link{position:relative;z-index:3;display:flex;align-items:center}
+body>.os-sticky-nav .nav-logo{
+  width:clamp(128px,12vw,166px)!important;height:auto!important;max-height:45px;
+  object-fit:contain;filter:none;transition:filter .4s ease;
+}
+body>.os-sticky-nav.os-nav-light:not(.os-menu-open) .nav-logo{filter:brightness(0)}
+body>.os-sticky-nav .button-menu{
+  position:relative!important;z-index:5!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:44px;min-width:44px;height:44px;overflow:visible;
+  color:var(--os-nav-ink)!important;cursor:pointer;
+}
+body>.os-sticky-nav .button-menu .menu-icon-wrap{
+  width:25px;height:18px;display:block;position:relative;overflow:visible;
+}
+body>.os-sticky-nav .menu-icon-wrap::before,
+body>.os-sticky-nav .menu-icon-wrap::after{
+  content:"";position:absolute;left:0;width:25px;height:1.6px;
+  border-radius:3px;background:currentColor;transition:top .3s ease,transform .3s ease;
+}
+body>.os-sticky-nav .menu-icon-wrap::before{top:4px}
+body>.os-sticky-nav .menu-icon-wrap::after{top:13px}
+body>.os-sticky-nav.os-menu-open .menu-icon-wrap::before{top:8px;transform:rotate(45deg)}
+body>.os-sticky-nav.os-menu-open .menu-icon-wrap::after{top:8px;transform:rotate(-45deg)}
+body>.os-sticky-nav .nav-content{
+  position:fixed!important;inset:0!important;width:100vw!important;
+  height:100dvh!important;max-height:100dvh;
+  z-index:2!important;overflow-y:auto;
+  background:#F2F7F5!important;color:#070B0F!important;
+  padding:clamp(90px,14vh,135px) clamp(25px,6vw,85px) 40px!important;
+  box-sizing:border-box;display:none;opacity:0;
+  transition:opacity .3s ease;overscroll-behavior:contain;
+}
+body>.os-sticky-nav.os-menu-open .nav-logo{filter:brightness(0)!important}
+body>.os-sticky-nav.os-menu-open .button-menu{color:#070B0F!important}
+body>.os-sticky-nav .nav-content a,
+body>.os-sticky-nav .nav-content .mono-text{color:#070B0F!important}
+body.os-menu-lock{overflow:hidden!important}
+@media(max-width:700px){
+  body>.os-sticky-nav{height:68px;min-height:68px;padding:0 22px!important}
+  body>.os-sticky-nav .nav-logo{width:132px!important}
+  body>.os-sticky-nav .nav-content{padding:93px 25px 34px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body>.os-sticky-nav,
+  body>.os-sticky-nav .nav-logo,
+  body>.os-sticky-nav .menu-icon-wrap::before,
+  body>.os-sticky-nav .menu-icon-wrap::after{transition:none!important}
+}
