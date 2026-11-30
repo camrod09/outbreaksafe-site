@@ -97,7 +97,7 @@
       }
       const current = sections[sectionIndex];
       if (!current) return;
-      const light = current.matches('.team-circles') ||
+      const light = current.matches('.team-circles, .os-partner-section') ||
         (current.matches('.section') && current.querySelector('.os-enable'));
       nav.classList.toggle('os-nav-light', Boolean(light));
       nav.classList.toggle('os-nav-dark', !light);
