@@ -28,3 +28,42 @@
 @media(max-width:767px){.os-enable__stage{height:480px}.os-enable__slide{grid-template-columns:1fr;grid-template-rows:220px auto;gap:4px;padding:24px}.os-enable__art{max-width:295px;max-height:212px;margin:0 auto}.os-enable__copy{align-self:start}.os-enable__title{margin-bottom:10px}}
 @media(max-width:400px){.os-enable__stage{height:475px}.os-enable__slide{grid-template-rows:207px auto;padding:21px}}
 @media(prefers-reduced-motion:reduce){.os-enable__slide{transition:none}.os-enable__art .os-filament{animation:none}}
+
+
+/* Viewport-fit landing for What We Enable. Keep readable type and complete cards. */
+.section:has(.os-enable){
+  padding-top:clamp(78px,8.5svh,100px);
+  padding-bottom:clamp(28px,4.5svh,52px);
+}
+.section:has(.os-enable) ._12-column-grid>.divider.light{
+  margin-bottom:clamp(14px,1.8svh,20px);
+}
+.section:has(.os-enable) ._12-column-grid>.label-wrap{
+  margin-bottom:clamp(10px,1.6svh,15px);
+}
+.section:has(.os-enable) .os-enable{
+  margin-top:clamp(18px,3svh,30px);
+}
+.section:has(.os-enable) .os-enable__stage{
+  height:clamp(244px,32svh,310px);
+}
+.section:has(.os-enable) .os-enable__controls{
+  margin-top:clamp(13px,2svh,19px);
+}
+.section:has(.os-enable) .os-enable__slide{
+  transition:opacity .65s ease,transform .65s ease,visibility .65s;
+}
+@media(max-width:767px){
+  .section:has(.os-enable){padding-top:80px;padding-bottom:42px}
+  .section:has(.os-enable) .os-enable{margin-top:25px}
+  .section:has(.os-enable) .os-enable__stage{height:clamp(395px,56svh,460px)}
+  .section:has(.os-enable) .os-enable__slide{
+    grid-template-rows:minmax(165px,190px) auto;
+    gap:10px;
+    padding:20px;
+  }
+  .section:has(.os-enable) .os-enable__art{max-height:190px}
+}
+@media(prefers-reduced-motion:reduce){
+  .section:has(.os-enable) .os-enable__slide{transition:none}
+}
