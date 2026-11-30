@@ -133,3 +133,115 @@
 /* Cards are now directly tappable without changing the carousel layout. */
 .os-enable__stage{cursor:pointer}
 .os-enable__stage:focus-visible{outline:2px solid #0E7F8A;outline-offset:4px}
+
+/* Show the complete three-step pathway at a glance; keep the existing carousel. */
+.section:has(.os-enable) .os-enable__stage{
+  height:clamp(335px,41svh,425px);
+}
+.section:has(.os-enable) .os-enable__slide{
+  grid-template-columns:minmax(0,46%) minmax(0,1fr);
+  gap:clamp(12px,2vw,28px);
+  padding:clamp(15px,2.2vw,28px);
+}
+.section:has(.os-enable) .os-enable__art{
+  max-height:370px;
+  overflow:visible;
+}
+.section:has(.os-enable) .os-enable__art svg{
+  width:100%;
+  max-width:390px;
+  max-height:100%;
+  transform:scale(1.25);
+  transform-origin:center;
+}
+.section:has(.os-enable) .os-enable__controls{
+  width:100%;
+  margin-top:clamp(14px,2.2svh,22px);
+  justify-content:stretch;
+}
+.section:has(.os-enable) .os-enable__progress{
+  width:100%;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:start;
+  gap:clamp(12px,1.8vw,24px);
+}
+.section:has(.os-enable) .os-enable__dot{
+  display:flex;
+  width:100%;
+  height:auto;
+  min-height:60px;
+  flex-direction:column;
+  justify-content:flex-start;
+  align-items:flex-start;
+  gap:8px;
+  padding:4px 2px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  transform:none;
+  text-align:left;
+  color:#667571;
+  transition:color .25s ease;
+}
+.section:has(.os-enable) .os-enable__dot[aria-current="true"]{
+  color:#070B0F;
+  background:transparent;
+  transform:none;
+}
+.section:has(.os-enable) .os-enable__step-number{
+  color:#0E7F8A;
+  font-family:var(--mono),Arial,sans-serif;
+  font-size:13px;
+  line-height:1;
+  font-weight:600;
+  letter-spacing:.04em;
+}
+.section:has(.os-enable) .os-enable__step-label{
+  display:block;
+  font-family:var(--primary),Arial,sans-serif;
+  font-size:clamp(14px,1.13vw,17px);
+  font-weight:400;
+  line-height:1.25;
+  letter-spacing:-.015em;
+}
+.section:has(.os-enable) .os-enable__dot[aria-current="true"] .os-enable__step-label{
+  font-weight:600;
+}
+.section:has(.os-enable) .os-enable__dot:hover{
+  color:#0E7F8A;
+}
+@media(max-width:767px){
+  .section:has(.os-enable) .os-enable__stage{
+    height:clamp(445px,60svh,510px);
+  }
+  .section:has(.os-enable) .os-enable__slide{
+    grid-template-columns:1fr;
+    grid-template-rows:minmax(222px,250px) auto;
+    gap:8px;
+    padding:clamp(14px,4vw,22px);
+  }
+  .section:has(.os-enable) .os-enable__art{
+    max-height:255px;
+    max-width:100%;
+    margin:0 auto;
+  }
+  .section:has(.os-enable) .os-enable__art svg{
+    max-width:340px;
+    transform:scale(1.17);
+  }
+  .section:has(.os-enable) .os-enable__progress{
+    gap:10px;
+  }
+  .section:has(.os-enable) .os-enable__dot{
+    min-height:66px;
+    gap:7px;
+  }
+  .section:has(.os-enable) .os-enable__step-label{
+    font-size:clamp(12px,3vw,15px);
+    line-height:1.25;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .section:has(.os-enable) .os-enable__dot{transition:none}
+}
