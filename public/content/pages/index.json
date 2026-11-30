@@ -66,9 +66,9 @@
       "html": "What We ENABLE"
     },
     {
-      "label": "Enablement statement: diagnostic devices with custom sensing and sampling IP",
+      "label": "Enablement statement: application-specific airborne detection",
       "cmsId": "index-107",
-      "html": "We enable companies to develop diagnostic devices using our custom sensors, chemistry and licensable air-sampling IP."
+      "html": "We enable companies to build application-specific airborne detection technologies."
     },
     {
       "label": "Device Integration",
@@ -141,14 +141,14 @@
       "html": "Explore Platform"
     },
     {
-      "label": "OUR MISSION",
+      "label": "Target applications",
       "cmsId": "index-173",
-      "html": "OUR&nbsp;MISSION"
+      "html": "Target applications"
     },
     {
-      "label": "We exist to make airborne biological detection accessible, intellig…",
+      "label": "Potential application introduction",
       "cmsId": "index-176",
-      "html": "We exist to make airborne biological detection accessible, intelligent, and seamlessly integrated into everyday life."
+      "html": "From healthcare to agriculture, explore potential applications for targeted airborne detection."
     },
     {
       "label": "The Team",
@@ -522,7 +522,7 @@
     {
       "_template": "featureCards",
       "eyebrow": "What We ENABLE",
-      "heading": "What We ENABLE",
+      "heading": "We enable companies to build application-specific airborne detection technologies.",
       "cards": [
         {
           "heading": "Device Integration ",
@@ -564,8 +564,8 @@
     },
     {
       "_template": "richText",
-      "heading": "OUR MISSION",
-      "richBody": "We exist to make airborne biological detection accessible, intelligent, and seamlessly integrated into everyday life."
+      "heading": "Target applications",
+      "richBody": "From healthcare to agriculture, explore potential applications for targeted airborne detection."
     },
     {
       "_template": "teamGrid",
