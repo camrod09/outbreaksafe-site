@@ -64,6 +64,25 @@ html.lenis {
   .os-applications__card{min-height:284px;padding:21px}
   .os-applications__art{height:114px;margin-bottom:15px}
 }
+/* Applications fills exactly one desktop viewport; compact cards remain. */
+@media(min-width:768px){
+  .section.os-applications{
+    height:100svh!important;
+    min-height:100svh!important;
+    max-height:100svh;
+    padding:clamp(76px,9svh,105px) 0 clamp(22px,4svh,45px)!important;
+  }
+  .os-applications__head{margin-bottom:clamp(12px,2svh,24px)}
+  .os-applications__card{
+    min-height:0;
+    height:clamp(235px,40svh,350px);
+    padding:clamp(18px,2.4svh,30px);
+  }
+  .os-applications__art{height:clamp(90px,15svh,142px);margin-bottom:clamp(10px,2svh,20px)}
+}
+@media(max-width:767px){
+  .section.os-applications{min-height:100svh!important;height:auto!important;justify-content:center}
+}
 </style><div class="section os-applications" id="Applications" aria-labelledby="os-applications-heading"><div class="os-applications__head"><div><p class="os-applications__eyebrow">Target applications</p><h2 class="os-applications__intro" id="os-applications-heading">From healthcare to agriculture, explore potential applications for targeted airborne detection.</h2></div><div class="os-applications__controls"><span class="os-applications__count" aria-live="off">01 / 12</span><button type="button" class="os-applications__arrow" data-app-prev aria-label="Previous application" disabled>‹</button><button type="button" class="os-applications__arrow" data-app-next aria-label="Next application">›</button></div></div><div class="os-applications__track" data-lenis-prevent aria-roledescription="carousel" role="group" aria-label="Potential applications"><button type="button" class="os-applications__card is-active" aria-current="true" aria-label="Point-of-care diagnostics"><span class="os-applications__art"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(2 2)"><rect x="5" y="4" width="14" height="16" rx="3"/><path d="M8 8h8v6H8zM10 17h4M12 9v4M10 11h4"/></g><path class="os-applications__signal" d="M1 6C8 2 18 10 27 4M1 24c10-6 17 2 26-5"/><g fill="#d3ffe4" stroke="none"><circle class="os-applications__particle" cx="3" cy="5" r=".65"/><circle class="os-applications__particle" cx="24" cy="4" r=".75"/><circle class="os-applications__particle" cx="25" cy="21" r=".6"/></g></svg></span><span class="os-applications__title">Point-of-care diagnostics</span><span class="os-applications__description">Targeted testing close to the patient, in clinics and other care settings.</span></button>
 <button type="button" class="os-applications__card" aria-label="Breath sampling"><span class="os-applications__art"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(2 2)"><path d="M11 4v8M13 4v8M11 10C8 4 4 7 3 12s0 8 4 8c3 0 4-2 4-5M13 10c3-6 7-3 8 2s0 8-4 8c-3 0-4-2-4-5"/></g><path class="os-applications__signal" d="M1 6C8 2 18 10 27 4M1 24c10-6 17 2 26-5"/><g fill="#d3ffe4" stroke="none"><circle class="os-applications__particle" cx="3" cy="5" r=".65"/><circle class="os-applications__particle" cx="24" cy="4" r=".75"/><circle class="os-applications__particle" cx="25" cy="21" r=".6"/></g></svg></span><span class="os-applications__title">Breath sampling</span><span class="os-applications__description">Looking for selected biological targets in a person's breath.</span></button>
 <button type="button" class="os-applications__card" aria-label="Indoor air quality"><span class="os-applications__art"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(2 2)"><path d="M4 20V7l8-4v17M12 8h8v12M2 20h20M7 9h2m-2 4h2m-2 4h2m6-5h2m-2 4h2"/></g><path class="os-applications__signal" d="M1 6C8 2 18 10 27 4M1 24c10-6 17 2 26-5"/><g fill="#d3ffe4" stroke="none"><circle class="os-applications__particle" cx="3" cy="5" r=".65"/><circle class="os-applications__particle" cx="24" cy="4" r=".75"/><circle class="os-applications__particle" cx="25" cy="21" r=".6"/></g></svg></span><span class="os-applications__title">Indoor air quality</span><span class="os-applications__description">Checking indoor air for pollen, mould and other biological particles.</span></button>
@@ -155,6 +174,53 @@ html.lenis {
 @media(max-width:991px){.team-circles .team-photo-aura{width:190px;height:190px}}
 @media(prefers-reduced-motion:reduce){
 .team-circles .team-photo-aura::before,.team-circles .team-photo-aura::after{animation:none}
+}
+</style><style id="os-team-viewport-layout">
+/* All nine people, including the heading, within a desktop viewport. */
+@media(min-width:768px){
+  .team-circles{
+    box-sizing:border-box;
+    height:100svh!important;
+    min-height:100svh!important;
+    padding:clamp(82px,10svh,105px) clamp(24px,4vw,64px) clamp(18px,3svh,34px)!important;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .team-circles .heading-wrap{flex:0 0 auto}
+  .team-circles .container-3{flex:0 1 auto;min-height:0}
+  .team-circles .team-grid{
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-rows:repeat(2,minmax(0,1fr));
+    gap:clamp(12px,2svh,24px) clamp(12px,2vw,28px);
+    margin-top:clamp(14px,2svh,24px);
+    justify-items:center;
+    align-items:start;
+  }
+  .team-circles .team-card-2{width:100%;min-width:0;line-height:1.25}
+  .team-circles .team-airflow-frame{
+    width:clamp(90px,15svh,172px);
+    height:clamp(90px,15svh,172px);
+    max-width:100%;
+    margin:0 auto clamp(8px,1.1svh,14px);
+  }
+  .team-circles .team-photo-aura{
+    width:100%!important;height:100%!important;margin:0!important;
+  }
+  .team-circles .team-member-name{
+    font-size:clamp(14px,1.25vw,18px);
+    line-height:1.2;
+    margin-bottom:4px;
+  }
+  .team-circles .team-member-position{font-size:clamp(12px,1vw,14px);line-height:1.3;margin:0}
+}
+@media(min-width:768px) and (max-width:1099px){
+  .team-circles .team-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(8px,1svh,14px) 12px}
+  .team-circles .team-airflow-frame{width:clamp(72px,11svh,120px);height:clamp(72px,11svh,120px)}
+}
+@media(max-width:767px){
+  .team-circles{height:auto!important;min-height:0!important;overflow:visible}
 }
 </style><section class="team-circles"><div class="heading-wrap"><div class="text-wrap"><div class="_50ch-headline-wrap"><h2 id="site-node-_2e98d347-1fd5-f92c-9f1b-1ea16590aac4-1c8c28ec" class="mono-text">The Team</h2></div></div></div><div class="container-3"><div class="team-grid"><div id="site-node-_030682f1-6342-deb8-a7d7-4c184b596093-1c8c28ec" class="team-card-2"><div class="team-airflow-frame"><div class="team-photo-aura"><img src="https://cdn.prod.website-files.com/6a0978f26f6f2f061c8c289b/6a09b2a6b996c99aff0989b8_8.jpg" loading="lazy" alt="" class="team-member-image camilo"></div></div><div class="team-member-name"><strong>Camilo Rodriguez</strong></div><div class="team-member-position">Co - Founder<br>Chief Executive Officer</div></div><div id="site-node-_89d8cc6c-a5cc-7121-a7d0-1cc7f764ff2b-1c8c28ec" class="team-card-2"><div class="team-airflow-frame"><div class="team-photo-aura"><img src="https://cdn.prod.website-files.com/6a0978f26f6f2f061c8c289b/6a09b2a6db043deec93a7e9d_7.jpg" loading="lazy" alt="" class="team-member-image ryan"></div></div><div class="team-member-name"><strong>Ryan De Vincentis</strong></div><div class="team-member-position">Co - Founder<br></div></div><div id="site-node-c777614d-7d53-ca9f-36fb-593e5a3fcb30-1c8c28ec" class="team-card-2"><div class="team-airflow-frame"><div class="team-photo-aura"><img src="https://cdn.prod.website-files.com/6a0978f26f6f2f061c8c289b/6a09b2a6916c426e6c676148_4.jpg" loading="lazy" alt="" class="team-member-image"></div></div><div class="team-member-name"><strong>Tim Blanche</strong></div><div class="team-member-position">Advisor</div></div><div id="site-node-_030682f1-6342-deb8-a7d7-4c184b59609e-1c8c28ec" class="team-card-2"><div class="team-airflow-frame"><div class="team-photo-aura"><img src="https://cdn.prod.website-files.com/6a0978f26f6f2f061c8c289b/6a09b2a64d585f3f9430392a_5.jpg" loading="lazy" alt="" class="team-member-image wes"></div></div><div class="team-member-name"><strong>Wesley Lawrence</strong></div><div class="team-member-position">Advisor</div></div><div id="site-node-_030682f1-6342-deb8-a7d7-4c184b5960a8-1c8c28ec" class="team-card-2"><div class="team-airflow-frame"><div class="team-photo-aura"><img src="https://cdn.prod.website-files.com/6a0978f26f6f2f061c8c289b/6a09b2a65553c62e406bb4fc_6.jpg" loading="lazy" alt="" class="team-member-image"></div></div><div class="team-member-name sharath"><strong>Prof. Sharath Sriram</strong></div><div class="team-member-position">Technology Advisor</div></div><div id="site-node-_030682f1-6342-deb8-a7d7-4c184b5960c6-1c8c28ec" class="team-card-2"><div class="team-airflow-frame"><div class="team-photo-aura"><img src="https://cdn.prod.website-files.com/6a0978f26f6f2f061c8c289b/6a09ba97f7926b95002997cd_9.jpg" loading="lazy" alt="" class="team-member-image paul"></div></div><div class="team-member-name"><strong>Dr Lee Krahe</strong></div><div class="team-member-position">Advisor</div></div><div id="site-node-_27e27349-906e-672a-ba8a-77679ae456e4-1c8c28ec" class="team-card-2"><div class="team-airflow-frame"><div class="team-photo-aura"><img src="https://cdn.prod.website-files.com/6a0978f26f6f2f061c8c289b/6a09b2ae0689a5095e7fb3ef_10.jpg" loading="lazy" alt="" class="team-member-image paul"></div></div><div class="team-member-name"><strong>Ryan&nbsp;Foote</strong></div><div class="team-member-position">Advisor</div></div><div id="site-node-_030682f1-6342-deb8-a7d7-4c184b5960b2-1c8c28ec" class="team-card-2"><div class="team-airflow-frame"><div class="team-photo-aura"><img src="https://cdn.prod.website-files.com/6a0978f26f6f2f061c8c289b/6a09b2a648a20b4c5c7678d1_1.jpg" loading="lazy" alt="" class="team-member-image catherine"></div></div><div class="team-member-name"><strong>Prof. Catherine Bennett</strong></div><div class="team-member-position">Scientific Advisor</div></div><div id="site-node-_030682f1-6342-deb8-a7d7-4c184b5960bc-1c8c28ec" class="team-card-2"><div class="team-airflow-frame"><div class="team-photo-aura"><img src="https://cdn.prod.website-files.com/6a0978f26f6f2f061c8c289b/6a09b2a6c92f0cc1de45a6dd_2.jpg" loading="lazy" alt="" class="team-member-image gjoko"></div></div><div class="team-member-name"><strong>Prof. Gjoko Muratovski</strong></div><div class="team-member-position">Strategy &amp; Innovation Advisor<br></div></div></div></div></section><style id="os-footer-particle-style">
 .os-particle-footer{position:relative!important;isolation:isolate;overflow:hidden;background:#070B0F!important}
