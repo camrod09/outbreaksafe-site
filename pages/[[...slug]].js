@@ -36,7 +36,9 @@ function toPublicUrl(url) {
 
   const [, pathname, suffix = ""] = match;
   if (PAGE_URLS[pathname]) return `${PAGE_URLS[pathname]}${suffix}`;
-  if (pathname === "hero.html") return "/hero.html?rev=auto-hero-journey-20261130-v1";
+  // Keep the iframe's actual query settings, including mode=particles and palette=emerald.
+  // The previous forced version URL discarded these and accidentally restored the circuit.
+  if (pathname === "hero.html") return `/hero.html${suffix}`;
   if (STATIC_FILES.has(pathname)) return `/${pathname}${suffix}`;
   return url;
 }
