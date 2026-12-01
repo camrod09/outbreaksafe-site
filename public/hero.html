@@ -9,6 +9,7 @@
 <style>
   html,body{margin:0;padding:0;width:100%;min-height:100%;background:#070B0F;overflow-x:hidden}
   .os-cinematic-hero{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:480px;width:100%;cursor:grab;touch-action:pan-y;background:radial-gradient(ellipse 65% 50% at 84% 84%,rgba(14,127,138,.22),transparent 83%),radial-gradient(ellipse 58% 64% at 49% 60%,rgba(34,163,116,.13),transparent 86%),radial-gradient(ellipse 55% 55% at 8% 20%,rgba(14,56,111,.15),transparent 80%),#070B0F}
+  .os-emerald-palette body,.os-emerald-palette .os-cinematic-hero{background:linear-gradient(150deg,#075c4d,#0b8063 62%,#0c655f)}
   .os-cinematic-hero.dragging{cursor:grabbing}
   .os-cinematic-hero:focus-visible{outline:1px solid rgba(199,230,219,.65);outline-offset:-2px}
   #os-cinema{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
@@ -18,7 +19,11 @@
 (() => {
   'use strict';
   const host=document.querySelector('.os-cinematic-hero'),canvas=document.getElementById('os-cinema');
-  const particlesOnly=new URLSearchParams(location.search).get('mode')==='particles';
+  const params=new URLSearchParams(location.search);
+  const particlesOnly=params.get('mode')==='particles';
+  // The homepage stays obsidian. Only the footer iframe requests emerald colours.
+  const emeraldMode=params.get('palette')==='emerald';
+  if(emeraldMode)document.documentElement.classList.add('os-emerald-palette');
   if(!host||!canvas)return;
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
   const turn={yaw:.24,target:.24,scrollYaw:0,scrollTarget:0,velocity:0,drag:false,id:null,x:0};
@@ -113,9 +118,9 @@
     }
     function paint(t){
       const flowT=t*1.5; // Keep the Canvas2D airflow moving at the WebGL strand speed.
-      const g=context;g.fillStyle='#070B0F';g.fillRect(0,0,w,h);
+      const g=context;g.fillStyle=emeraldMode?'#076b56':'#070B0F';g.fillRect(0,0,w,h);
       const mobile=w<700,S=mobile?.78:1,C=mobile?0:1.05;
-      let light=g.createRadialGradient(w*.72,h*.90,2,w*.72,h*.90,h*.64);light.addColorStop(0,'rgba(34,163,116,.30)');light.addColorStop(.35,'rgba(14,127,138,.21)');light.addColorStop(1,'rgba(14,56,111,0)');g.fillStyle=light;g.fillRect(0,0,w,h);
+      let light=g.createRadialGradient(w*.72,h*.90,2,w*.72,h*.90,h*.64);light.addColorStop(0,emeraldMode?'rgba(210,255,239,.27)':'rgba(34,163,116,.30)');light.addColorStop(.35,emeraldMode?'rgba(145,242,202,.11)':'rgba(14,127,138,.21)');light.addColorStop(1,emeraldMode?'rgba(8,98,77,0)':'rgba(14,56,111,0)');g.fillStyle=light;g.fillRect(0,0,w,h);
       g.globalCompositeOperation='screen';
       for(let id=0;id<(particlesOnly?0:2);id++){
         const path=new Path2D();for(let j=0;j<260;j++){
@@ -135,10 +140,10 @@
           x+=.016*Math.sin(a*10+flowT*.23+id)*Math.sin(a*Math.PI*2);y+=.012*Math.sin(a*18-flowT*.30+id)*Math.sin(a*Math.PI*2);
           const cy=Math.cos(turn.yaw),sy=Math.sin(turn.yaw);const p=project(C+(x*cy+z*sy)*S,y*S,(z*cy-x*sy)*S);if(j===0)path.moveTo(...p);else path.lineTo(...p);
         }
-        const col=id?'#22A374':'#C7E6DB';g.strokeStyle=col;g.lineWidth=8;g.shadowBlur=24;g.shadowColor=col;g.globalAlpha=.08;g.stroke(path);g.shadowBlur=0;g.lineWidth=1.65;g.globalAlpha=.67;g.stroke(path);g.strokeStyle='#F2F7F5';g.lineWidth=.45;g.globalAlpha=.65;g.stroke(path);
+        const col=emeraldMode?(id?'#E5FFF1':'#BFF4DC'):(id?'#22A374':'#C7E6DB');g.strokeStyle=col;g.lineWidth=8;g.shadowBlur=24;g.shadowColor=col;g.globalAlpha=.08;g.stroke(path);g.shadowBlur=0;g.lineWidth=1.65;g.globalAlpha=.67;g.stroke(path);g.strokeStyle=emeraldMode?'#FFFFFF':'#F2F7F5';g.lineWidth=.45;g.globalAlpha=.65;g.stroke(path);
       }
       g.shadowBlur=0;
-      for(const dot of dots){const y=-2.71+3.34*Math.pow(dot.t,1.22);const ang=dot.s*Math.PI*2+y*1.6+t*(.17+.24*dot.r);const r=(.16+1.3*Math.pow(dot.r,.78))*(1+.10*Math.sin(y*2+t*.4));let x=Math.cos(ang)*r,z=Math.sin(ang)*r*.85+.4;const cy=Math.cos(turn.yaw),sy=Math.sin(turn.yaw);const p=project(C+(x*cy+z*sy)*S,y*S,(z*cy-x*sy)*S);if(p[0]<0||p[0]>w||p[1]<0||p[1]>h)continue;const size=dot.q>.92?3+dot.r*6.5:dot.q>.67?1.9:0.85;g.fillStyle=dot.s>.88?'#F2F7F5':dot.s>.67?'#22A374':dot.s>.24?'#0E7F8A':'#0E386F';g.globalAlpha=(.20+.55*dot.q)*(1-.20*dot.t);g.beginPath();g.arc(p[0],p[1],size,0,Math.PI*2);g.fill();}
+      for(const dot of dots){const y=-2.71+3.34*Math.pow(dot.t,1.22);const ang=dot.s*Math.PI*2+y*1.6+t*(.17+.24*dot.r);const r=(.16+1.3*Math.pow(dot.r,.78))*(1+.10*Math.sin(y*2+t*.4));let x=Math.cos(ang)*r,z=Math.sin(ang)*r*.85+.4;const cy=Math.cos(turn.yaw),sy=Math.sin(turn.yaw);const p=project(C+(x*cy+z*sy)*S,y*S,(z*cy-x*sy)*S);if(p[0]<0||p[0]>w||p[1]<0||p[1]>h)continue;const size=dot.q>.92?3+dot.r*6.5:dot.q>.67?1.9:0.85;g.fillStyle=emeraldMode?(dot.s>.88?'#FFFFFF':dot.s>.67?'#D4FCEB':dot.s>.24?'#7CD5C4':'#A7DFE5'):(dot.s>.88?'#F2F7F5':dot.s>.67?'#22A374':dot.s>.24?'#0E7F8A':'#0E386F');g.globalAlpha=(.20+.55*dot.q)*(1-.20*dot.t);g.beginPath();g.arc(p[0],p[1],size,0,Math.PI*2);g.fill();}
       g.globalAlpha=1;g.globalCompositeOperation='source-over';
     }
     function loop(ms){requestAnimationFrame(loop);if(document.hidden||!visible||reduce.matches||ms-lastDraw<34)return;lastDraw=ms;advance();paint(reduce.matches?3:ms*.001)}
@@ -152,7 +157,7 @@
   void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);vUv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
   const backgroundFS=`#version 300 es
   precision highp float;
-  in vec2 vUv;uniform float uTime;uniform float uAspect;out vec4 outColour;
+  in vec2 vUv;uniform float uTime;uniform float uAspect;uniform float uPalette;out vec4 outColour;
   float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
   void main(){
@@ -175,13 +180,24 @@
     col+=vec3(.015,.065,.056)*bottom*(.15+.25*mist);
     col+=vec3(.102,.294,.225)*shaft*.81+vec3(.026,.13,.18)*shaft2*.63;
     col+=vec3(.015,.049,.047)*mist*bottom;
+    if(uPalette>.5){
+      // Negative brand palette: rich emerald field with icy highlights.
+      float sweep=smoothstep(.08,.94,u.y);
+      vec3 emerald=mix(vec3(.018,.42,.325),vec3(.012,.255,.235),sweep);
+      emerald+=vec3(.025,.115,.105)*teal*.82+vec3(.018,.064,.125)*sapphire*.46;
+      emerald+=vec3(.105,.19,.16)*bottom*(.20+.48*mist);
+      emerald+=vec3(.08,.17,.13)*bloomC*bottom*(.20+.44*mist);
+      emerald+=vec3(.07,.20,.17)*shaft*.54+vec3(.055,.13,.17)*shaft2*.49;
+      emerald+=vec3(.09,.20,.17)*lamp*.25;
+      col=emerald;
+    }
     float vignette=1.-.36*smoothstep(.28,.78,length(p*vec2(uAspect*.67,1.)));
     outColour=vec4(col*vignette,1.);
   }`;
   // The original reflective airflow sculpture now follows the sensor's circuit trace.
   const ribbonVS=`#version 300 es
   precision highp float;
-  uniform float uTime,uYaw,uAspect,uSteps,uMode;
+  uniform float uTime,uYaw,uAspect,uSteps,uMode,uPalette;
   uniform vec2 uPointer;
   out vec3 vNormal,vEye,vTint;
   out float vTaper,vGlint,vId;
@@ -254,6 +270,12 @@
     float ribbonHue=.5+.5*sin(t*6.+id*2.8-uTime*.165);
     vTint=id<.5?mix(mix(teal,emerald,.28),mist,.29+.21*ribbonHue):mix(sapphire,emerald,.58+.27*ribbonHue);
     vTint=mix(vTint,ice,.07+.10*sin(t*3.9+uTime*.195+id));
+    if(uPalette>.5){
+      // Identical reflective material, recoloured to pearlescent mint / ice.
+      float shimmer=.5+.5*sin(t*5.2-uTime*.165+id);
+      vTint=mix(mist,ice,.28+.45*shimmer);
+      vTint=mix(vTint,vec3(.49,.91,.84),.18+.12*id);
+    }
     vGlint=pow(max(0.,1.-abs(fract(t*1.9-uTime*.24+id*.33)-.5)*2.),13.);
   }`;
   const ribbonFS=`#version 300 es
@@ -277,7 +299,7 @@
   const particleVS=`#version 300 es
   precision highp float;
   layout(location=0) in vec4 aSeed;
-  uniform float uTime,uYaw,uAspect,uPixelRatio,uMobile;
+  uniform float uTime,uYaw,uAspect,uPixelRatio,uMobile,uPalette;
   uniform vec2 uPointer;
   out vec3 vTint;out float vAlpha,vFocus,vSpec,vWarm;
   const float PI=3.14159265;
@@ -313,6 +335,11 @@
     vTint=mix(vTint,emerald,smoothstep(.25,.77,hue)*.94);
     vTint=mix(vTint,mist,smoothstep(.81,.985,hue)*.55);
     vTint=mix(vTint,ice,smoothstep(.58,.96,vWarm)*.15);
+    if(uPalette>.5){
+      // Luminous mint and white sparks, with rare dark-sapphire contrast.
+      vec3 pale=mix(vec3(.72,.97,.89),ice,smoothstep(.24,.80,hue));
+      vTint=mix(pale,vec3(.065,.28,.37),smoothstep(.87,.985,hue)*.65);
+    }
     vFocus=focus;vSpec=fract(r*65.+s*111.+t*22.);
     vAlpha=(.36+.76*pow(fract(r*51.2+s*21.1),.75))*(depthClass<0.?.35:1.);
     vAlpha*=mix(.73,1.12,vWarm);
@@ -415,17 +442,17 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER,targets.okay?targets.scene.fbo:null);gl.viewport(0,0,W,H);
     gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(false);
     gl.bindVertexArray(empty);
-    gl.useProgram(programs.bg);gl.uniform1f(loc(programs.bg,'uTime'),t);gl.uniform1f(loc(programs.bg,'uAspect'),W/H);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.useProgram(programs.bg);gl.uniform1f(loc(programs.bg,'uTime'),t);gl.uniform1f(loc(programs.bg,'uAspect'),W/H);gl.uniform1f(loc(programs.bg,'uPalette'),emeraldMode?1:0);gl.drawArrays(gl.TRIANGLES,0,3);
     gl.useProgram(programs.dust);
     gl.uniform1f(loc(programs.dust,'uTime'),t);gl.uniform1f(loc(programs.dust,'uYaw'),turn.yaw);gl.uniform1f(loc(programs.dust,'uAspect'),W/H);
-    gl.uniform1f(loc(programs.dust,'uPixelRatio'),Math.min(dpr,1.6));gl.uniform1f(loc(programs.dust,'uMobile'),mobile?1:0);
+    gl.uniform1f(loc(programs.dust,'uPixelRatio'),Math.min(dpr,1.6));gl.uniform1f(loc(programs.dust,'uMobile'),mobile?1:0);gl.uniform1f(loc(programs.dust,'uPalette'),emeraldMode?1:0);
     gl.uniform2f(loc(programs.dust,'uPointer'),pointer.x,pointer.y);
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.bindVertexArray(vao);
     gl.drawArrays(gl.POINTS,0,particlesOnly?(mobile?4000:6500):(mobile?8500:particleCount));gl.bindVertexArray(empty);
     if(!particlesOnly){
     gl.useProgram(programs.ribbon);
     gl.uniform1f(loc(programs.ribbon,'uTime'),t);gl.uniform1f(loc(programs.ribbon,'uYaw'),turn.yaw);gl.uniform1f(loc(programs.ribbon,'uAspect'),W/H);
-    gl.uniform2f(loc(programs.ribbon,'uPointer'),pointer.x,pointer.y);gl.uniform1f(loc(programs.ribbon,'uSteps'),mobile?192:240);
+    gl.uniform2f(loc(programs.ribbon,'uPointer'),pointer.x,pointer.y);gl.uniform1f(loc(programs.ribbon,'uSteps'),mobile?192:240);gl.uniform1f(loc(programs.ribbon,'uPalette'),emeraldMode?1:0);
     const vertices=(mobile?192:240)*7*6;
     gl.uniform1f(loc(programs.ribbon,'uMode'),1);gl.drawArraysInstanced(gl.TRIANGLES,0,vertices,2);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
