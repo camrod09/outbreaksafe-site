@@ -44,3 +44,16 @@ Push to `main`. Vercel builds the Next.js site using `npm run build` and publish
 5. Prefer small, reversible changes over broad edits to the exported `site.css` file.
 
 The legacy export is large; it has intentionally not been rewritten because doing so without visual regression tests could change the current design. The unused CMS and experiments have been removed without replacing the live design.
+
+## Website enquiry form
+
+The homepage footer contains a responsive enquiry form in `legacy-pages/index.html`, with client behaviour in `public/footer-enquiry-form.js`.
+
+- The recipient is **enquiries@outbreaksafe.com**. This address must exist and accept mail.
+- Delivery uses the hosted FormSubmit service (`formsubmit.co`). No API key is included in the repository.
+- **Before the form can deliver mail:** submit a test enquiry from the live website, open the one-time FormSubmit activation email sent to `enquiries@outbreaksafe.com`, and select the activation link. FormSubmit says it holds initial submissions until activation.
+- Send another test enquiry **after activation** and check the inbox, including spam. We cannot call delivery verified until that test arrives.
+- JavaScript uses the AJAX endpoint with required-field checks and success/failure messages. The native HTML `POST` is retained as a fallback when JavaScript is disabled.
+- The service processes enquiry details externally. Review the company's privacy notice and whether this provider is appropriate before accepting customer submissions.
+
+To change recipients, update both the form's `action` and `data-ajax-endpoint` in `legacy-pages/index.html`. Changing the address requires reactivation.
