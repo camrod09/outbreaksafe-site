@@ -314,6 +314,9 @@ html.lenis {
   font:500 11px/1.35 var(--mono),Arial,sans-serif;
   letter-spacing:.045em;text-transform:uppercase;color:#E1F9EE;
 }
+.os-particle-footer .os-contact-form__label-text{
+  display:inline-flex;align-items:baseline;gap:.45em;
+}
 .os-particle-footer .os-contact-form__optional{
   display:inline;font-weight:400;text-transform:none;letter-spacing:0;opacity:.8;
 }
@@ -326,6 +329,16 @@ html.lenis {
   color:#FFFFFF!important;font:400 14px/1.4 var(--primary),Arial,sans-serif!important;
   text-transform:none;letter-spacing:0;
   transition:background .2s ease,border-color .2s ease;
+}
+/* Chrome/Safari autofill must not produce white inputs on the emerald footer. */
+.os-particle-footer .os-contact-form__field input:-webkit-autofill,
+.os-particle-footer .os-contact-form__field input:-webkit-autofill:hover,
+.os-particle-footer .os-contact-form__field input:-webkit-autofill:focus{
+  -webkit-text-fill-color:#fff!important;
+  -webkit-box-shadow:0 0 0 1000px #0B735D inset!important;
+  box-shadow:0 0 0 1000px #0B735D inset!important;
+  caret-color:#fff!important;
+  transition:background-color 9999s ease-out 0s;
 }
 .os-particle-footer .os-contact-form__field input::placeholder,
 .os-particle-footer .os-contact-form__field textarea::placeholder{
@@ -367,6 +380,12 @@ html.lenis {
   margin:0;color:#FFFFFF;font:500 13px/1.35 var(--primary),Arial,sans-serif;
 }
 .os-particle-footer .os-contact-form__status[data-state="error"]{color:#FFE6DB}
+.os-particle-footer .os-contact-form__alternative{
+  display:inline-block;align-self:flex-start;
+  color:#fff!important;font:600 13px/1.35 var(--primary),Arial,sans-serif;
+  text-decoration:underline;text-underline-offset:4px;
+}
+.os-particle-footer .os-contact-form__alternative[hidden]{display:none!important}
 .os-particle-footer .os-contact-form__trap{
   position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;
 }
@@ -467,7 +486,7 @@ html.lenis {
       <label class="os-contact-form__field">Name <input type="text" name="name" autocomplete="name" required maxlength="110" placeholder="Your name"></label>
       <label class="os-contact-form__field">Email <input type="email" name="email" autocomplete="email" required maxlength="254" placeholder="you@company.com"></label>
     </div>
-    <label class="os-contact-form__field">Organisation <span class="os-contact-form__optional">(optional)</span>
+    <label class="os-contact-form__field"><span class="os-contact-form__label-text">Organisation <span class="os-contact-form__optional">(optional)</span></span>
       <input type="text" name="organisation" autocomplete="organization" maxlength="150" placeholder="Company or organisation">
     </label>
     <label class="os-contact-form__field">How can we help?
@@ -483,6 +502,7 @@ html.lenis {
       <p class="os-contact-form__privacy">For business enquiries. See our <a href="/privacy-policy">privacy policy</a>.</p>
     </div>
     <p class="os-contact-form__status" role="status" aria-live="polite" hidden></p>
+    <a class="os-contact-form__alternative" href="mailto:enquiries@outbreaksafe.com?subject=OutbreakSafe%20enquiry" hidden>Open email instead</a>
   </form>
 </div></div></div><section class="os-footer-partners" aria-label="Proudly partnered with">
   <div class="container os-partners-inner">
@@ -495,7 +515,7 @@ html.lenis {
 </section><div class="footer-bottom"><div class="block"><div class="footer-legal-wrap">ABN 19 659 835 695 <div class="footer-divider"></div><div class="mono-text neutral-400">©2026. All rights reserved</div></div></div></div></div></div></div></div></div>
 
 
-<script defer src="/footer-enquiry-form.js?rev=enquiry-20261201-v1"></script><script src="/site.js?rev=native-mobile-scroll-20261130-v8"></script></body></html>
+<script defer src="/footer-enquiry-form.js?rev=enquiry-activation-errors-20261201-v2"></script><script src="/site.js?rev=native-mobile-scroll-20261130-v8"></script></body></html>
 
 
 
