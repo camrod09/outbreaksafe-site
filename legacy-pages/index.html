@@ -263,7 +263,7 @@ html.lenis {
 .os-particle-footer .footer-top>.site-layout-grid,
 .os-particle-footer .footer-top ._12-column-grid{
   display:grid!important;width:100%;
-  grid-template-columns:minmax(0,1fr) minmax(220px,.62fr)!important;
+  grid-template-columns:minmax(0,.86fr) minmax(340px,1fr)!important;
   grid-template-rows:auto!important;gap:clamp(26px,5vw,80px);
   align-items:end;
 }
@@ -276,8 +276,8 @@ html.lenis {
   display:none!important;
 }
 .os-particle-footer .footer-top ._12-column-grid>.block:last-child{
-  justify-self:end;align-items:flex-start;
-  align-self:end;padding-bottom:clamp(8px,2svh,30px);
+  justify-self:stretch;align-items:stretch;
+  align-self:center;padding-bottom:0;width:100%;
 }
 .os-particle-footer .footer-top .nav-logo{
   display:block;width:clamp(165px,18vw,240px)!important;
@@ -296,15 +296,80 @@ html.lenis {
   line-height:1.04;letter-spacing:-.055em;font-weight:400;
   color:#FFFFFF!important;margin:0;
 }
-.os-particle-footer .os-footer-email{
-  color:#F2F7F5!important;text-decoration:none;
-  font-family:var(--primary),Arial,sans-serif;
-  font-size:clamp(16px,1.65vw,24px);
-  border-bottom:1px solid rgba(242,247,245,.5);padding-bottom:5px;
-  overflow-wrap:anywhere;
+/* Compact negative-colour enquiry form; partner acknowledgements stay below. */
+.os-particle-footer .os-contact-form{
+  width:100%;max-width:480px;box-sizing:border-box;
+  display:flex;flex-direction:column;gap:clamp(9px,1.35svh,15px);
+  color:#F2F7F5;text-align:left;
 }
-.os-particle-footer .os-footer-email:hover,
-.os-particle-footer .os-footer-email:focus-visible{border-bottom-color:#fff;color:#fff!important}
+.os-particle-footer .os-contact-form__intro{
+  font-family:var(--primary),Arial,sans-serif;font-size:clamp(16px,1.5vw,20px);
+  letter-spacing:-.02em;line-height:1.3;color:#fff;margin:0 0 3px;
+}
+.os-particle-footer .os-contact-form__row{
+  display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,18px);min-width:0;
+}
+.os-particle-footer .os-contact-form__field{
+  display:flex;flex-direction:column;gap:5px;min-width:0;
+  font:500 11px/1.35 var(--mono),Arial,sans-serif;
+  letter-spacing:.045em;text-transform:uppercase;color:#E1F9EE;
+}
+.os-particle-footer .os-contact-form__optional{
+  display:inline;font-weight:400;text-transform:none;letter-spacing:0;opacity:.8;
+}
+.os-particle-footer .os-contact-form__field input,
+.os-particle-footer .os-contact-form__field textarea{
+  appearance:none!important;box-sizing:border-box;display:block;width:100%;min-width:0;
+  margin:0;padding:10px 11px!important;border:1px solid rgba(235,255,245,.45)!important;
+  border-radius:5px!important;background:rgba(2,66,53,.28)!important;
+  box-shadow:none!important;outline:none;
+  color:#FFFFFF!important;font:400 14px/1.4 var(--primary),Arial,sans-serif!important;
+  text-transform:none;letter-spacing:0;
+  transition:background .2s ease,border-color .2s ease;
+}
+.os-particle-footer .os-contact-form__field input::placeholder,
+.os-particle-footer .os-contact-form__field textarea::placeholder{
+  color:rgba(242,255,250,.66)!important;opacity:1;
+}
+.os-particle-footer .os-contact-form__field textarea{
+  min-height:64px;max-height:150px;resize:vertical;
+}
+.os-particle-footer .os-contact-form__field input:focus-visible,
+.os-particle-footer .os-contact-form__field textarea:focus-visible{
+  background:rgba(2,66,53,.43)!important;
+  border-color:#fff!important;
+}
+.os-particle-footer .os-contact-form__actions{
+  display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;
+}
+.os-particle-footer .os-contact-form__submit{
+  appearance:none;display:inline-flex;gap:15px;justify-content:space-between;align-items:center;
+  min-height:40px;padding:9px 15px;border:1px solid #F2F7F5;border-radius:4px;
+  background:#F2F7F5;color:#075D4C;
+  font:600 13px/1.35 var(--primary),Arial,sans-serif;
+  cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s ease;
+}
+.os-particle-footer .os-contact-form__submit:hover:not(:disabled){
+  transform:translateY(-1px);background:#FFFFFF;
+}
+.os-particle-footer .os-contact-form__submit:focus-visible{
+  outline:2px solid #FFFFFF;outline-offset:3px;
+}
+.os-particle-footer .os-contact-form__submit:disabled{opacity:.67;cursor:wait}
+.os-particle-footer .os-contact-form__privacy{
+  font:400 11px/1.4 var(--primary),Arial,sans-serif;
+  color:rgba(242,247,245,.76);margin:0;max-width:240px;
+}
+.os-particle-footer .os-contact-form__privacy a{
+  color:inherit!important;text-decoration:underline;text-underline-offset:2px;
+}
+.os-particle-footer .os-contact-form__status{
+  margin:0;color:#FFFFFF;font:500 13px/1.35 var(--primary),Arial,sans-serif;
+}
+.os-particle-footer .os-contact-form__status[data-state="error"]{color:#FFE6DB}
+.os-particle-footer .os-contact-form__trap{
+  position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;
+}
 .os-particle-footer .os-footer-partners{
   flex:none;display:flex;align-items:center;justify-content:center;
   width:100%;padding:clamp(15px,2svh,24px) clamp(20px,3vw,44px);
@@ -347,7 +412,7 @@ html.lenis {
 .os-particle-footer .footer-divider{background:rgba(236,250,243,.55)!important}
 @media(max-width:900px){
   .os-particle-footer .footer-top ._12-column-grid{
-    grid-template-columns:minmax(0,1fr) minmax(185px,.65fr)!important;
+    grid-template-columns:minmax(0,.72fr) minmax(310px,1fr)!important;
   }
   .os-particle-footer .os-partners-inner{grid-template-columns:minmax(160px,.65fr) minmax(0,1.4fr)}
 }
@@ -380,12 +445,46 @@ html.lenis {
     width:auto;height:clamp(54px,7svh,68px);max-height:68px;
     max-width:calc(100vw - 70px);
   }
+  .os-particle-footer .os-contact-form{max-width:none}
+  .os-particle-footer .os-contact-form__row{grid-template-columns:1fr}
+  .os-particle-footer .os-contact-form__actions{align-items:flex-start;flex-direction:column;gap:10px}
   .os-particle-footer .footer-legal-wrap{font-size:11px;flex-wrap:wrap}
+}
+@media(min-width:768px) and (max-height:740px){
+  .os-particle-footer{padding-top:70px!important;padding-bottom:16px!important}
+  .os-particle-footer .os-contact-form{gap:7px}
+  .os-particle-footer .os-contact-form__field input{padding:7px 9px!important}
+  .os-particle-footer .os-contact-form__field textarea{min-height:51px;padding:7px 9px!important}
+  .os-particle-footer .os-footer-partners{padding-top:10px;padding-bottom:10px}
 }
 @media(prefers-reduced-motion:reduce){
   .os-particle-footer>.os-footer-particles{opacity:1}
 }
-</style><div class="footer os-particle-footer"><iframe class="os-footer-particles" src="/hero.html?palette=emerald&amp;mode=particles&amp;rev=footer-emerald-particles-20261201-v2" title="Emerald airborne particle animation" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="container"><div id="Hero" class="footer-content-wrap"><div class="divider light"></div><div class="footer-top"><div class="site-layout-grid _12-column-grid"><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7a82-b0ff7a7c" class="block"><a href="index.html" aria-current="page" class="logo-link site-inline-block site--current"><img loading="lazy" src="/outbreaksafe-logo.svg?rev=wordmark-balanced-20261201-v1" alt="" class="nav-logo inverse"></a><div class="mono-text neutral-400 _2">Contact</div><div class="footer-cta-wrap"><h5 class="display-xl">Contact Us</h5></div></div><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7a8e-b0ff7a7c" class="block"><div class="mono-text neutral-400 _1">Main</div><div class="footer-list-wrap"><a href="index.html" aria-current="page" class="footer-button site-inline-block site--current"><div>Home<br></div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="about.html" class="footer-button site-inline-block"><div>About</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="services.html" class="footer-button site-inline-block"><div>Services</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="platform.html" class="footer-button site-inline-block"><div>platform</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a></div></div><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7aab-b0ff7a7c" class="block _1"><div class="mono-text neutral-400">Support</div><div class="footer-list-wrap"><a href="#" class="footer-button site-inline-block"><div>404</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="privacy-policy.html" class="footer-button site-inline-block"><div>Privacy</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a></div></div><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7ac0-b0ff7a7c" class="block"><a class="os-footer-email" href="mailto:info@outbreaksafe.com">info@outbreaksafe.com</a><div class="mono-text neutral-400 _2">Quick Contact</div><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7ac3-b0ff7a7c" class="site-layout-grid nav-social-icons"></div></div></div></div><section class="os-footer-partners" aria-label="Proudly partnered with">
+</style><div class="footer os-particle-footer"><iframe class="os-footer-particles" src="/hero.html?palette=emerald&amp;mode=particles&amp;rev=footer-emerald-particles-20261201-v2" title="Emerald airborne particle animation" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="container"><div id="Hero" class="footer-content-wrap"><div class="divider light"></div><div class="footer-top"><div class="site-layout-grid _12-column-grid"><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7a82-b0ff7a7c" class="block"><a href="index.html" aria-current="page" class="logo-link site-inline-block site--current"><img loading="lazy" src="/outbreaksafe-logo.svg?rev=wordmark-balanced-20261201-v1" alt="" class="nav-logo inverse"></a><div class="mono-text neutral-400 _2">Contact</div><div class="footer-cta-wrap"><h5 class="display-xl">Contact Us</h5></div></div><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7a8e-b0ff7a7c" class="block"><div class="mono-text neutral-400 _1">Main</div><div class="footer-list-wrap"><a href="index.html" aria-current="page" class="footer-button site-inline-block site--current"><div>Home<br></div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="about.html" class="footer-button site-inline-block"><div>About</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="services.html" class="footer-button site-inline-block"><div>Services</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="platform.html" class="footer-button site-inline-block"><div>platform</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a></div></div><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7aab-b0ff7a7c" class="block _1"><div class="mono-text neutral-400">Support</div><div class="footer-list-wrap"><a href="#" class="footer-button site-inline-block"><div>404</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="privacy-policy.html" class="footer-button site-inline-block"><div>Privacy</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a></div></div><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7ac0-b0ff7a7c" class="block os-footer-form-block">
+  <form class="os-contact-form" action="https://formsubmit.co/enquiries@outbreaksafe.com" method="POST" aria-label="Contact OutbreakSafe" data-ajax-endpoint="https://formsubmit.co/ajax/enquiries@outbreaksafe.com">
+    <p class="os-contact-form__intro">Tell us what you're working on.</p>
+    <div class="os-contact-form__row">
+      <label class="os-contact-form__field">Name <input type="text" name="name" autocomplete="name" required maxlength="110" placeholder="Your name"></label>
+      <label class="os-contact-form__field">Email <input type="email" name="email" autocomplete="email" required maxlength="254" placeholder="you@company.com"></label>
+    </div>
+    <label class="os-contact-form__field">Organisation <span class="os-contact-form__optional">(optional)</span>
+      <input type="text" name="organisation" autocomplete="organization" maxlength="150" placeholder="Company or organisation">
+    </label>
+    <label class="os-contact-form__field">How can we help?
+      <textarea name="message" required maxlength="3000" rows="3" placeholder="Tell us a little about your project"></textarea>
+    </label>
+    <div class="os-contact-form__trap" aria-hidden="true"><label>Leave blank <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+    <input type="hidden" name="_subject" value="New OutbreakSafe website enquiry">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="hidden" name="_url" value="">
+    <div class="os-contact-form__actions">
+      <button type="submit" class="os-contact-form__submit">Send enquiry <span aria-hidden="true">↗</span></button>
+      <p class="os-contact-form__privacy">For business enquiries. See our <a href="/privacy-policy">privacy policy</a>.</p>
+    </div>
+    <p class="os-contact-form__status" role="status" aria-live="polite" hidden></p>
+  </form>
+</div></div></div><section class="os-footer-partners" aria-label="Proudly partnered with">
   <div class="container os-partners-inner">
     <p class="os-partners-label">Proudly partnered with</p>
     <div class="os-partners-logos">
@@ -396,7 +495,7 @@ html.lenis {
 </section><div class="footer-bottom"><div class="block"><div class="footer-legal-wrap">ABN 19 659 835 695 <div class="footer-divider"></div><div class="mono-text neutral-400">©2026. All rights reserved</div></div></div></div></div></div></div></div></div>
 
 
-<script src="/site.js?rev=native-mobile-scroll-20261130-v8"></script></body></html>
+<script defer src="/footer-enquiry-form.js?rev=enquiry-20261201-v1"></script><script src="/site.js?rev=native-mobile-scroll-20261130-v8"></script></body></html>
 
 
 
