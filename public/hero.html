@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#070B0F"></head>
 <body>
-<section class="os-cinematic-hero" tabindex="0" aria-label="Interactive luminous airflow sculpture. Drag horizontally to rotate the sculpture and its surrounding particles.">
+<section class="os-cinematic-hero" tabindex="0" aria-label="Interactive luminous airborne sensing circuit. Drag horizontally to rotate the circuit and its surrounding particles.">
   <canvas id="os-cinema" aria-hidden="true"></canvas>
   <div class="os-cinema-vignette" aria-hidden="true"></div>
 </section>
@@ -95,6 +95,22 @@
     let w=1,h=1,scale=1,lastDraw=0;
     function resize2(){const b=host.getBoundingClientRect();w=Math.max(1,b.width);h=Math.max(1,b.height);scale=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);context.setTransform(scale,0,0,scale,0,0);paint(3);}
     function project(x,y,z){const f=h*2.15/(5.3-z);return [w*.5+x*f,h*.5-y*f];}
+    // Canvas2D fallback follows the same circuit geometry as the WebGL sculpture.
+    function traceRaw(s){
+      const u=Math.max(0,Math.min(1,s))*8;
+      const nodes=[[-1.02,-.34],[-1.02,.58],[-.52,.58],[-.52,-.34],
+                   [-.02,-.34],[-.02,.58],[.48,.58],[.48,-.34],[1.04,-.34]];
+      const i=Math.min(7,Math.floor(u)),v=u-i;
+      return [nodes[i][0]+(nodes[i+1][0]-nodes[i][0])*v,
+              nodes[i][1]+(nodes[i+1][1]-nodes[i][1])*v];
+    }
+    function roundedTrace(s){
+      const xy=[0,0];
+      for(const delta of [-.024,-.012,0,.012,.024]){
+        const p=traceRaw(s+delta);xy[0]+=p[0]*.2;xy[1]+=p[1]*.2;
+      }
+      return xy;
+    }
     function paint(t){
       const flowT=t*1.5; // Keep the Canvas2D airflow moving at the WebGL strand speed.
       const g=context;g.fillStyle='#070B0F';g.fillRect(0,0,w,h);
@@ -104,14 +120,17 @@
       for(let id=0;id<(particlesOnly?0:2);id++){
         const path=new Path2D();for(let j=0;j<260;j++){
           let a=j/259,x,y,z;
-          const a0=-1.12+id*.22,r0=.48,joint=[r0*Math.cos(a0),-.03+r0*.75*Math.sin(a0),.22+r0*.27*Math.cos(a0*.85+id*.8)];
+          const joint=[-1.02+id*.035,-.34+id*.018,.18+id*.12+.07*Math.sin(flowT*.09+id)];
           if(a<.43){
-            const v=a/.43,inv=1-v,start=[id?-.78:.73,-2.85,-.16+id*.31],control1=[id?.53:-.56,-1.55,-.15+id*.18],control2=[joint[0]-.42,joint[1]-.20,joint[2]-.08];
+            const v=a/.43,inv=1-v,start=[id?-.78:.73,-2.85,-.16+id*.31],
+              control1=[id?.53:-.56,-1.55,-.15+id*.18],
+              control2=[joint[0]-.04,joint[1]-.52,joint[2]-.06];
             const bezier=i=>inv*inv*inv*start[i]+3*inv*inv*v*control1[i]+3*inv*v*v*control2[i]+v*v*v*joint[i];
             x=bezier(0);y=bezier(1);z=bezier(2);
           } else {
-            const v=(a-.43)/.57,angle=a0+v*(2.78+id*.09)*Math.PI+flowT*.09*v,rad=.445*Math.pow(1-v,.81)+.035;
-            x=rad*Math.cos(angle);y=-.03+rad*.75*Math.sin(angle);z=.22+rad*.27*Math.cos(angle*.85+id*.8);
+            const v=(a-.43)/.57,q=roundedTrace(v);
+            x=q[0]+id*.035;y=q[1]+id*.018;
+            z=.18+id*.12+.07*Math.sin(v*3.3+flowT*.09+id);
           }
           x+=.016*Math.sin(a*10+flowT*.23+id)*Math.sin(a*Math.PI*2);y+=.012*Math.sin(a*18-flowT*.30+id)*Math.sin(a*Math.PI*2);
           const cy=Math.cos(turn.yaw),sy=Math.sin(turn.yaw);const p=project(C+(x*cy+z*sy)*S,y*S,(z*cy-x*sy)*S);if(j===0)path.moveTo(...p);else path.lineTo(...p);
@@ -159,7 +178,7 @@
     float vignette=1.-.36*smoothstep(.28,.78,length(p*vec2(uAspect*.67,1.)));
     outColour=vec4(col*vignette,1.);
   }`;
-  // A sculptural inward curl with two tapered, offset tails: not a regular DNA helix.
+  // The original reflective airflow sculpture now follows the sensor's circuit trace.
   const ribbonVS=`#version 300 es
   precision highp float;
   uniform float uTime,uYaw,uAspect,uSteps,uMode;
@@ -170,25 +189,39 @@
   mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
   float sc(){return mix(.72,1.02,smoothstep(.72,1.5,uAspect));}
   float cx(){return mix(0.,1.06,smoothstep(.8,1.55,uAspect));}
+  // Rounded interdigitated/meander trace: the ONLY change to the sculpture's form.
+  // Lighting, tube material, two filaments, particle shaders and motion stay intact.
+  vec2 traceRaw(float s){
+    float u=clamp(s,0.,1.)*8.;
+    if(u<1.) return mix(vec2(-1.02,-.34),vec2(-1.02,.58),u);
+    if(u<2.) return mix(vec2(-1.02,.58),vec2(-.52,.58),u-1.);
+    if(u<3.) return mix(vec2(-.52,.58),vec2(-.52,-.34),u-2.);
+    if(u<4.) return mix(vec2(-.52,-.34),vec2(-.02,-.34),u-3.);
+    if(u<5.) return mix(vec2(-.02,-.34),vec2(-.02,.58),u-4.);
+    if(u<6.) return mix(vec2(-.02,.58),vec2(.48,.58),u-5.);
+    if(u<7.) return mix(vec2(.48,.58),vec2(.48,-.34),u-6.);
+    return mix(vec2(.48,-.34),vec2(1.04,-.34),u-7.);
+  }
+  vec2 roundedTrace(float s){
+    // Smooth only the square corners, leaving flat electrode sections flat.
+    return (traceRaw(s-.024)+traceRaw(s-.012)+traceRaw(s)+
+            traceRaw(s+.012)+traceRaw(s+.024))*.2;
+  }
   vec3 curve(float t,float id){
     float w=uTime*1.5;
-    float side=id*2.-1.;
+    vec3 joint=vec3(-1.02+id*.035,-.34+id*.018,.18+id*.12+.07*sin(w*.09+id));
     vec3 p;
-    // One continuous path: tapered tails feed into an inward, off-axis curl.
-    float a0=-1.12+id*.22;
-    float r0=.48;
-    vec3 joint=vec3(r0*cos(a0),-.03+r0*.75*sin(a0),.22+r0*.27*cos(a0*.85+id*.8));
     if(t<.43){
+      // Retain the original two incoming air strands beneath the sculpture.
       float s=t/.43, inv=1.-s;
       vec3 start=vec3(id<.5?.73:-.78,-2.85,-.16+id*.31);
       vec3 control1=vec3(id<.5?-.56:.53,-1.55,-.15+id*.18);
-      vec3 control2=joint-vec3(.42,.20,.08);
+      vec3 control2=joint-vec3(.04,.52,.06);
       p=inv*inv*inv*start+3.*inv*inv*s*control1+3.*inv*s*s*control2+s*s*s*joint;
     } else {
       float s=(t-.43)/.57;
-      float a=a0+s*(2.78+id*.09)*PI+w*.09*s;
-      float radius=.445*pow(1.-s,.81)+.035;
-      p=vec3(radius*cos(a),-.03+radius*.75*sin(a),.22+radius*.27*cos(a*.85+id*.8));
+      vec2 q=roundedTrace(s);
+      p=vec3(q.x+id*.035,q.y+id*.018,.18+id*.12+.07*sin(s*3.3+w*.09+id));
     }
     p.x+=.016*sin(t*10.+w*.23+id)*sin(t*PI*2.);
     p.y+=.012*sin(t*18.-w*.30+id)*sin(t*PI*2.);
