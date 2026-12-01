@@ -8,6 +8,7 @@
   if (!form) return;
   const status = form.querySelector('.os-contact-form__status');
   const button = form.querySelector('.os-contact-form__submit');
+  const alternative = form.querySelector('.os-contact-form__alternative');
   const urlField = form.querySelector('input[name="_url"]');
   if (urlField) urlField.value = window.location.origin + window.location.pathname;
 
@@ -16,6 +17,26 @@
     status.textContent = message;
     status.dataset.state = state || '';
     status.hidden = !message;
+    if (alternative) alternative.hidden = state !== 'error';
+  }
+
+  // FormSubmit often returns HTTP 200 even when the recipient needs activation.
+  // Never turn a provider refusal into a success message or hide its cause.
+  function providerError(data, response) {
+    const details = typeof data?.message === 'string' ? data.message : '';
+    if (/activat|confirm.*email|verify.*email/i.test(details)) {
+      return 'This contact form is awaiting email activation. Please use the email option below for now.';
+    }
+    if (/referer|referrer|web server|unable to submit|invalid/i.test(details)) {
+      return 'The form service could not verify this submission. Please use the email option below.';
+    }
+    if (/spam|captcha|rate limit|too many|blocked/i.test(details)) {
+      return 'The form service is temporarily limiting submissions. Please use the email option below.';
+    }
+    if (!response.ok) {
+      return 'The form service is currently unavailable. Please use the email option below.';
+    }
+    return 'Your enquiry was not accepted by the form service. Please use the email option below.';
   }
 
   form.addEventListener('submit', async (event) => {
@@ -64,12 +85,18 @@
       const data = await response.json().catch(() => ({}));
       const accepted = response.ok && (data.success === true || data.success === 'true');
       if (!accepted) {
-        throw new Error('Form provider has not accepted the enquiry');
+        throw new Error(providerError(data, response));
       }
       form.reset();
-      notice('Thank you — your enquiry has been submitted.', 'success');
+      notice('Thank you — your enquiry has been accepted by our contact service.', 'success');
     } catch (error) {
-      notice('We could not submit your enquiry. Please try again shortly.', 'error');
+      const friendly = error instanceof Error ? error.message : '';
+      const message = /^(This contact form|The form service|Your enquiry was not accepted)/.test(friendly)
+        ? friendly
+        : (error?.name === 'AbortError'
+          ? 'The form service timed out. Please use the email option below.'
+          : 'We could not reach the form service. Please use the email option below.');
+      notice(message, 'error');
     } finally {
       if (timeout) clearTimeout(timeout);
       button.disabled = false;
