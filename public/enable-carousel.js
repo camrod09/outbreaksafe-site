@@ -9,14 +9,11 @@
   const stage = root.querySelector('.os-enable__stage');
   if (slides.length !== 3 || dots.length !== slides.length || !stage) return;
 
-  // Allow each card to be read before advancing; only count time while visible.
-  const READ_TIME_MS = 9500;
+  const READ_TIME_MS = 4000;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0;
   let timer = null;
   let inView = false;
-  let hoverReading = false;
-  let hasEntered = false;
   let dragX = null;
   let dragY = null;
   let suppressTapUntil = 0;
@@ -42,8 +39,10 @@
   }
 
   function canAutoplay() {
-    return inView && !document.hidden && !reduceMotion.matches &&
-      !hoverReading && (!root.contains(document.activeElement) || document.activeElement === stage);
+    // Keyboard focus on the stage should not permanently freeze the carousel.
+    // Only pause for an actual control focus, hidden tab, or reduced motion.
+    const focusedControl = dots.includes(document.activeElement);
+    return inView && !document.hidden && !reduceMotion.matches && !focusedControl;
   }
 
   function scheduleNext() {
@@ -61,12 +60,8 @@
     scheduleNext();
   }
 
-  dots.forEach((dot, i) => {
-    dot.addEventListener('click', () => select(i));
-  });
+  dots.forEach((dot, i) => dot.addEventListener('click', () => select(i)));
 
-  // The full card is tappable/clickable; a horizontal swipe still works.
-  // Distinguish intentional taps from dragging or a vertical page scroll.
   stage.tabIndex = 0;
   stage.setAttribute('aria-label', 'Tap to see the next sensing card, or swipe horizontally');
   stage.addEventListener('pointerdown', event => {
@@ -104,44 +99,18 @@
     }
   });
 
-  // Deliberately hovering over the copy pauses for additional reading time.
-  // A stationary pointer after an automatic section scroll does not pause it.
-  root.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse') return;
-    const overCopy = Boolean(event.target.closest('.os-enable__copy'));
-    if (overCopy !== hoverReading) {
-      hoverReading = overCopy;
-      scheduleNext();
-    }
-  });
-  root.addEventListener('pointerleave', () => {
-    hoverReading = false;
-    scheduleNext();
-  });
-
   root.addEventListener('focusin', scheduleNext);
-  root.addEventListener('focusout', () => {
-    // Focus is updated after focusout, so defer only the timer check.
-    window.requestAnimationFrame(scheduleNext);
-  });
-
+  root.addEventListener('focusout', () => window.requestAnimationFrame(scheduleNext));
   document.addEventListener('visibilitychange', scheduleNext);
   reduceMotion.addEventListener?.('change', scheduleNext);
 
   show(0);
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
-      const visible = entries.some(entry =>
-        entry.target === root && entry.isIntersecting &&
-        entry.intersectionRatio >= .35
-      );
-      if (visible && !hasEntered) {
-        hasEntered = true;
-        show(0);
-      }
-      inView = visible;
+      inView = entries.some(entry => entry.target === root &&
+        entry.isIntersecting && entry.intersectionRatio >= .2);
       scheduleNext();
-    }, { threshold: [0, .35, .6] });
+    }, { threshold: [0, .2, .6] });
     observer.observe(root);
   } else {
     inView = true;
