@@ -1,15 +1,12 @@
 {
   "name": "outbreaksafe-site",
   "version": "1.0.0",
-  "description": "OutbreakSafe marketing site with TinaCMS-managed content.",
+  "description": "OutbreakSafe marketing website, served from a single HTML source per page.",
   "scripts": {
     "dev": "next dev",
-    "build": "tinacms build && next build",
+    "build": "next build",
     "start": "next start",
-    "content:generate": "python3 scripts/generate-tina-content.py",
-    "cms:audit": "tinacms audit --noTelemetry",
-    "cms:dev": "tinacms dev -c \"npm run dev\"",
-    "cms:build": "tinacms build"
+    "check": "node scripts/check-site.mjs"
   },
   "repository": {
     "type": "git",
@@ -23,11 +20,9 @@
   "dependencies": {
     "next": "^15.5.26",
     "react": "19.1.0",
-    "react-dom": "19.1.0",
-    "tinacms": "3.14.0"
+    "react-dom": "19.1.0"
   },
   "devDependencies": {
-    "@tinacms/cli": "^3.0.0",
     "@types/node": "^26.6.1"
   }
 }

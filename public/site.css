@@ -1323,15 +1323,7 @@ figcaption { text-align: left; margin-top: 5px; margin-bottom: 3rem; }
 .section:has(.os-enable) .display-3xl{color:#070B0F!important}
 .team-circles{background:#F2F7F5!important;color:#070B0F!important;border-color:rgba(14,127,138,.13)!important}
 .team-circles h2,.team-circles .team-member-name,.team-circles .team-member-position{color:#070B0F!important}
-.section.relative:has([data-cms-id="index-173"]){background:#070B0F!important;isolation:isolate;color:#F2F7F5!important}
-.section.relative:has([data-cms-id="index-173"]) .background-image-wrap{background:#070B0F!important;inset:0;overflow:hidden}
-.section.relative:has([data-cms-id="index-173"]) .background-image-wrap img.os-mission-artwork{width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center 50%!important;opacity:1!important;filter:none!important;mix-blend-mode:normal!important;transform:none!important}
-.section.relative:has([data-cms-id="index-173"]) .content-wrap,
-.section.relative:has([data-cms-id="index-173"]) h1,
-.section.relative:has([data-cms-id="index-173"]) .mono-text{color:#F2F7F5!important}
-.section.relative:has([data-cms-id="index-173"]) .heading-wrap::after,
-.section.relative:has([data-cms-id="index-173"]) .text-wrap::after{content:none!important}
-@media(max-width:700px){.section.relative:has([data-cms-id="index-173"]) .background-image-wrap img.os-mission-artwork{object-position:60% center!important}}
+
 
 /* Native OutbreakSafe navigation — fixed independently from the hero.
    The nav changes contrast based on the section beneath it. */

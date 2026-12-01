@@ -21,7 +21,6 @@ const PAGE_URLS = {
 
 const STATIC_FILES = new Set([
   "2f76b9d2697264b9",
-  "cms-content.js",
   "google08af98b675546b7a.html",
   "hero.html",
   "outbreaksafe-logo.svg",
