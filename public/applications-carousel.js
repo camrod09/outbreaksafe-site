@@ -12,104 +12,114 @@
   if (cards.length < 2 || !prev || !next || !count) return;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const INTERVAL_MS = 3600;
-  const MANUAL_PAUSE_MS = 4500;
+  const INTERVAL_MS = 2800;
   let active = 0;
-  let scheduled = false;
-  let inView = false;
   let timer = null;
-  let resumeAfter = 0;
+  let inView = false;
+  let userInteracting = false;
+  let lastManual = 0;
 
-  function refresh() {
-    const mid = track.getBoundingClientRect().left + track.clientWidth / 2;
-    let nearest = 0, distance = Infinity;
-    cards.forEach((card, i) => {
-      const rect = card.getBoundingClientRect();
-      const d = Math.abs(rect.left + rect.width / 2 - mid);
-      if (d < distance) { nearest = i; distance = d; }
-    });
-    active = nearest;
+  function showState() {
     cards.forEach((card, i) => {
       card.classList.toggle('is-active', i === active);
       if (i === active) card.setAttribute('aria-current', 'true');
       else card.removeAttribute('aria-current');
     });
-    count.textContent = String(active + 1).padStart(2, '0') + ' / ' +
-      String(cards.length).padStart(2, '0');
+    count.textContent = String(active + 1).padStart(2, '0') +
+      ' / ' + String(cards.length).padStart(2, '0');
     prev.disabled = active === 0;
     next.disabled = active === cards.length - 1;
   }
 
-  function go(i) {
-    const card = cards[Math.max(0, Math.min(cards.length - 1, i))];
-    const r = card.getBoundingClientRect();
-    const t = track.getBoundingClientRect();
+  function go(index, manual = false) {
+    active = (index + cards.length) % cards.length;
+    showState();
+    const card = cards[active];
+    // Offset-based positioning avoids imprecise rect measurements mid-animation.
+    const left = track.scrollLeft + card.getBoundingClientRect().left + card.getBoundingClientRect().width / 2 - track.getBoundingClientRect().left - track.clientWidth / 2;
     track.scrollTo({
-      left: track.scrollLeft + r.left + r.width / 2 - t.left - track.clientWidth / 2,
+      left,
       behavior: reduced.matches ? 'instant' : 'smooth'
     });
+    if (manual) {
+      lastManual = Date.now();
+      schedule();
+    }
   }
 
-  function stop() {
-    if (timer !== null) window.clearTimeout(timer);
+  function syncFromScroll() {
+    let nearest = active;
+    let distance = Infinity;
+    const center = track.getBoundingClientRect().left + track.clientWidth / 2;
+    cards.forEach((card, i) => {
+      const d = Math.abs(card.getBoundingClientRect().left + card.getBoundingClientRect().width / 2 - center);
+      if (d < distance) { distance = d; nearest = i; }
+    });
+    if (nearest !== active) {
+      active = nearest;
+      showState();
+    }
+  }
+
+  function schedule() {
+    if (timer !== null) clearTimeout(timer);
     timer = null;
-  }
-
-  function canAutoplay() {
-    return inView && !document.hidden && !reduced.matches;
-  }
-
-  function scheduleNext() {
-    stop();
-    if (!canAutoplay()) return;
-    const delay = Math.max(INTERVAL_MS, resumeAfter - Date.now());
-    timer = window.setTimeout(() => {
+    if (!inView || document.hidden || reduced.matches || userInteracting) return;
+    const elapsed = Date.now() - lastManual;
+    timer = setTimeout(() => {
       timer = null;
-      if (!canAutoplay()) return;
-      refresh();
-      // Wrap back to the start so the carousel continues indefinitely.
-      go(active + 1 >= cards.length ? 0 : active + 1);
-      scheduleNext();
-    }, delay);
+      if (!inView || document.hidden || reduced.matches || userInteracting) return;
+      go(active + 1);
+      schedule();
+    }, Math.max(INTERVAL_MS, 3800 - elapsed));
   }
 
-  function manualGo(i) {
-    resumeAfter = Date.now() + MANUAL_PAUSE_MS;
-    go(i);
-    scheduleNext();
-  }
-
+  let scrollFrame = null;
   track.addEventListener('scroll', () => {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(() => { scheduled = false; refresh(); });
+    if (scrollFrame !== null) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = null;
+      syncFromScroll();
+    });
   }, { passive: true });
-  cards.forEach((card, i) => card.addEventListener('click', () => manualGo(i)));
-  prev.addEventListener('click', () => manualGo(active - 1));
-  next.addEventListener('click', () => manualGo(active + 1));
-  track.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
-    manualGo(active + (e.key === 'ArrowRight' ? 1 : -1));
+
+  cards.forEach((card, i) => card.addEventListener('click', () => go(i, true)));
+  prev.addEventListener('click', () => go(active - 1, true));
+  next.addEventListener('click', () => go(active + 1, true));
+  track.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    go(active + (event.key === 'ArrowRight' ? 1 : -1), true);
   });
   track.addEventListener('pointerdown', () => {
-    resumeAfter = Date.now() + MANUAL_PAUSE_MS;
-    scheduleNext();
+    userInteracting = true;
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
   }, { passive: true });
-  window.addEventListener('resize', refresh, { passive: true });
-  document.addEventListener('visibilitychange', scheduleNext);
-  reduced.addEventListener?.('change', scheduleNext);
+  const resume = () => {
+    if (!userInteracting) return;
+    userInteracting = false;
+    lastManual = Date.now();
+    schedule();
+  };
+  window.addEventListener('pointerup', resume, { passive: true });
+  window.addEventListener('pointercancel', resume, { passive: true });
+  track.addEventListener('touchend', resume, { passive: true });
+  window.addEventListener('resize', () => {
+    go(active);
+  }, { passive: true });
+  document.addEventListener('visibilitychange', schedule);
+  reduced.addEventListener?.('change', schedule);
 
-  refresh();
+  showState();
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
-      inView = entries.some(entry => entry.target === root &&
-        entry.isIntersecting && entry.intersectionRatio >= .2);
-      scheduleNext();
-    }, { threshold: [0, .2, .6] });
+      inView = entries.some(entry => entry.target === root && entry.isIntersecting);
+      schedule();
+    }, { threshold: 0, rootMargin: '60px 0px 60px 0px' });
     observer.observe(root);
   } else {
     inView = true;
-    scheduleNext();
+    schedule();
   }
 })();
