@@ -1426,8 +1426,8 @@ body>.os-sticky-nav .logo-link::after{
   pointer-events:none;
   opacity:0;
   background:linear-gradient(100deg,#117A62 0%,#22A374 67%,#0E7F8A 100%);
-  -webkit-mask-image:url("/outbreaksafe-logo.svg");
-  mask-image:url("/outbreaksafe-logo.svg");
+  -webkit-mask-image:url("/outbreaksafe-logo.svg?rev=wordmark-balanced-20261201-v1");
+  mask-image:url("/outbreaksafe-logo.svg?rev=wordmark-balanced-20261201-v1");
   -webkit-mask-position:center;
   mask-position:center;
   -webkit-mask-repeat:no-repeat;
