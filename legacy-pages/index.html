@@ -253,10 +253,6 @@ html.lenis {
   justify-content:space-between;gap:clamp(14px,2svh,24px);
   color:#F2F7F5!important;
 }
-.os-particle-footer .footer-content-wrap>.divider.light{
-  flex:none;width:100%;height:1px;
-  background:rgba(241,255,246,.34)!important;
-}
 .os-particle-footer .footer-top{
   flex:1;min-height:0;display:flex;align-items:center;
 }
@@ -289,6 +285,19 @@ html.lenis {
 .os-particle-footer .footer-legal-wrap,
 .os-particle-footer .footer-legal-wrap .mono-text{
   color:#E4F8EF!important;
+}
+/* Clear, welcoming invitation beneath the contact heading. */
+.os-particle-footer .footer-cta-wrap{
+  display:flex;flex-direction:column;align-items:flex-start;
+  justify-content:center;gap:clamp(14px,2.3svh,26px);
+}
+.os-particle-footer .os-footer-invitation{
+  color:#E8FAF1!important;
+  font-family:var(--primary),Arial,sans-serif;
+  font-size:clamp(17px,1.45vw,22px);
+  font-weight:400;line-height:1.48;letter-spacing:-.012em;
+  max-width:500px;margin:0;
+  text-wrap:pretty;
 }
 .os-particle-footer .footer-cta-wrap .display-xl{
   font-family:var(--primary),Arial,sans-serif;
@@ -452,6 +461,7 @@ html.lenis {
   }
   .os-particle-footer .footer-top .nav-logo{width:165px!important;max-height:48px}
   .os-particle-footer .footer-cta-wrap .display-xl{font-size:clamp(42px,9vw,62px)!important}
+  .os-particle-footer .os-footer-invitation{font-size:clamp(16px,4vw,19px);line-height:1.48;max-width:38ch}
   .os-particle-footer .os-footer-partners{padding:18px 18px;border-radius:10px}
   .os-particle-footer .os-partners-inner{
     display:flex;flex-direction:column;align-items:center;gap:13px;
@@ -479,7 +489,7 @@ html.lenis {
 @media(prefers-reduced-motion:reduce){
   .os-particle-footer>.os-footer-particles{opacity:1}
 }
-</style><div class="footer os-particle-footer"><iframe class="os-footer-particles" src="/hero.html?palette=emerald&amp;mode=particles&amp;rev=footer-emerald-particles-20261201-v2" title="Emerald airborne particle animation" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="container"><div id="Hero" class="footer-content-wrap"><div class="divider light"></div><div class="footer-top"><div class="site-layout-grid _12-column-grid"><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7a82-b0ff7a7c" class="block"><a href="index.html" aria-current="page" class="logo-link site-inline-block site--current"><img loading="lazy" src="/outbreaksafe-logo.svg?rev=wordmark-balanced-20261201-v1" alt="" class="nav-logo inverse"></a><div class="mono-text neutral-400 _2">Contact</div><div class="footer-cta-wrap"><h5 class="display-xl">Contact Us</h5></div></div><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7a8e-b0ff7a7c" class="block"><div class="mono-text neutral-400 _1">Main</div><div class="footer-list-wrap"><a href="index.html" aria-current="page" class="footer-button site-inline-block site--current"><div>Home<br></div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="about.html" class="footer-button site-inline-block"><div>About</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="services.html" class="footer-button site-inline-block"><div>Services</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="platform.html" class="footer-button site-inline-block"><div>platform</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a></div></div><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7aab-b0ff7a7c" class="block _1"><div class="mono-text neutral-400">Support</div><div class="footer-list-wrap"><a href="#" class="footer-button site-inline-block"><div>404</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="privacy-policy.html" class="footer-button site-inline-block"><div>Privacy</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a></div></div><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7ac0-b0ff7a7c" class="block os-footer-form-block">
+</style><div class="footer os-particle-footer"><iframe class="os-footer-particles" src="/hero.html?palette=emerald&amp;mode=particles&amp;rev=footer-emerald-particles-20261201-v2" title="Emerald airborne particle animation" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><div class="container"><div id="Hero" class="footer-content-wrap"><div class="footer-top"><div class="site-layout-grid _12-column-grid"><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7a82-b0ff7a7c" class="block"><a href="index.html" aria-current="page" class="logo-link site-inline-block site--current"><img loading="lazy" src="/outbreaksafe-logo.svg?rev=wordmark-balanced-20261201-v1" alt="" class="nav-logo inverse"></a><div class="mono-text neutral-400 _2">Contact</div><div class="footer-cta-wrap"><h5 class="display-xl">Contact Us</h5><p class="os-footer-invitation">Whether you're a company looking for a solution, a researcher, an investor or part of government, we'd love to hear from you. Let's make the invisible visible.</p></div></div><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7a8e-b0ff7a7c" class="block"><div class="mono-text neutral-400 _1">Main</div><div class="footer-list-wrap"><a href="index.html" aria-current="page" class="footer-button site-inline-block site--current"><div>Home<br></div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="about.html" class="footer-button site-inline-block"><div>About</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="services.html" class="footer-button site-inline-block"><div>Services</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="platform.html" class="footer-button site-inline-block"><div>platform</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a></div></div><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7aab-b0ff7a7c" class="block _1"><div class="mono-text neutral-400">Support</div><div class="footer-list-wrap"><a href="#" class="footer-button site-inline-block"><div>404</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a><a href="privacy-policy.html" class="footer-button site-inline-block"><div>Privacy</div><div class="footer-underline-button" style="transform: translate3d(-100%, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); transform-style: preserve-3d;"></div></a></div></div><div id="site-node-_139fcdf7-3348-5118-ae1e-6b34b0ff7ac0-b0ff7a7c" class="block os-footer-form-block">
   <form class="os-contact-form" action="https://formsubmit.co/enquiries@outbreaksafe.com" method="POST" aria-label="Contact OutbreakSafe" data-ajax-endpoint="https://formsubmit.co/ajax/enquiries@outbreaksafe.com">
     <p class="os-contact-form__intro">Tell us what you're working on.</p>
     <div class="os-contact-form__row">
